@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculate BAUST in-course marks out of 120 (best 2 of 3 CTs converted to 45, assignment 15, class performance 15, mid term 45) and estimate required final exam marks.">
+  <meta name="theme-color" content="#F4F7F6" id="meta-theme-color">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BAUST Marks">
+  <title>BAUST In-course Mark Calculation</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('baust-incourse-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) {
+          meta.setAttribute('content', theme === 'dark' ? '#0B1120' : '#F4F7F6');
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-title-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+            <line x1="8" y1="8" x2="16" y2="8"></line>
+            <path d="M8 13h2m4 0h2M8 17h2m4 0h2"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">BAUST In-course Mark Calculation</h1>
+          <p class="app-subtitle">CT 45 &middot; Assignment 15 &middot; Performance 15 &middot; Mid Term 45</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="theme-toggle"
+        class="icon-btn"
+        aria-label="Switch to dark mode"
+        title="Toggle dark/light theme"
+      >
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main class="main-layout">
+      <!-- Section 1: CT Marks -->
+      <section class="card card-accent card-accent-ct card-ct" aria-labelledby="ct-section-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="ct-section-heading" class="card-title">Class Test (CT) Marks</h2>
+            <p class="card-desc">Best 2 scores are counted; lowest 1 is dropped.</p>
+          </div>
+          <span class="meta-pill meta-pill-ct" id="ct-converted-pill">Out of 45</span>
+        </div>
+
+        <div class="ct-full-marks-row">
+          <fieldset class="segmented-fieldset">
+            <legend class="field-label">CT Full Marks</legend>
+            <div class="segmented-control" role="radiogroup" aria-label="CT Full Marks">
+              <label class="segment-option">
+                <input type="radio" name="ct-full-preset" value="15" checked>
+                <span>15</span>
+              </label>
+              <label class="segment-option">
+                <input type="radio" name="ct-full-preset" value="20">
+                <span>20</span>
+              </label>
+              <label class="segment-option">
+                <input type="radio" name="ct-full-preset" value="custom">
+                <span>Custom</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="custom-full-wrapper" id="custom-full-wrapper" hidden>
+            <label for="ct-custom-full" class="field-label">Custom max</label>
+            <div class="input-unit-wrap compact">
+              <input
+                type="text"
+                id="ct-custom-full"
+                class="num-input"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="e.g. 25"
+                aria-describedby="ct-notice"
+              >
+              <span class="input-unit">pts</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ct-grid">
+          <div class="ct-field is-neutral" id="ct-field-0" data-ct-index="0">
+            <div class="field-label-row">
+              <label for="ct-1" class="field-label">CT-1</label>
+              <span class="ct-badge is-neutral" id="ct-badge-0" aria-live="polite">Pending</span>
+            </div>
+            <div class="input-unit-wrap">
+              <input
+                type="text"
+                id="ct-1"
+                class="num-input ct-input"
+                data-ct-index="0"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0"
+                aria-describedby="ct-max-label-0 ct-notice"
+              >
+              <span class="input-unit" id="ct-max-label-0">/ 15</span>
+            </div>
+          </div>
+
+          <div class="ct-field is-neutral" id="ct-field-1" data-ct-index="1">
+            <div class="field-label-row">
+              <label for="ct-2" class="field-label">CT-2</label>
+              <span class="ct-badge is-neutral" id="ct-badge-1" aria-live="polite">Pending</span>
+            </div>
+            <div class="input-unit-wrap">
+              <input
+                type="text"
+                id="ct-2"
+                class="num-input ct-input"
+                data-ct-index="1"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0"
+                aria-describedby="ct-max-label-1 ct-notice"
+              >
+              <span class="input-unit" id="ct-max-label-1">/ 15</span>
+            </div>
+          </div>
+
+          <div class="ct-field is-neutral" id="ct-field-2" data-ct-index="2">
+            <div class="field-label-row">
+              <label for="ct-3" class="field-label">CT-3</label>
+              <span class="ct-badge is-neutral" id="ct-badge-2" aria-live="polite">Pending</span>
+            </div>
+            <div class="input-unit-wrap">
+              <input
+                type="text"
+                id="ct-3"
+                class="num-input ct-input"
+                data-ct-index="2"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0"
+                aria-describedby="ct-max-label-2 ct-notice"
+              >
+              <span class="input-unit" id="ct-max-label-2">/ 15</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="field-notice" id="ct-notice" role="status" aria-live="polite" hidden></p>
+
+        <div class="ct-formula-box" id="ct-formula-box">
+          <div class="formula-left">
+            <span class="formula-caption" id="ct-selection-text">Enter CT marks. Empty fields count as 0.</span>
+            <span class="formula-expr" id="ct-formula-expr">(0 + 0) / 30 &times; 45</span>
+          </div>
+          <div class="formula-result">
+            <strong id="ct-converted-score">0.00</strong>
+            <span>/ 45</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Other In-course Marks (individual color-coded cards) -->
+      <section class="other-section card-other" aria-labelledby="other-section-heading">
+        <div class="section-row-header">
+          <div>
+            <h2 id="other-section-heading" class="section-eyebrow">Other In-course Marks</h2>
+            <p class="card-desc">Empty fields are treated as 0.</p>
+          </div>
+          <span class="meta-pill">Out of 75</span>
+        </div>
+
+        <div class="other-cards-grid">
+          <div class="card card-accent card-accent-assignment mark-card">
+            <div class="field-label-row">
+              <label for="assignment" class="mark-card-title">Assignment</label>
+              <span class="mark-max-tag tag-assignment" id="assignment-max">/ 15</span>
+            </div>
+            <div class="input-unit-wrap">
+              <input
+                type="text"
+                id="assignment"
+                class="num-input num-input-no-unit input-assignment"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0"
+                aria-describedby="assignment-max other-notice"
+              >
+            </div>
+          </div>
+
+          <div class="card card-accent card-accent-performance mark-card">
+            <div class="field-label-row">
+              <label for="performance" class="mark-card-title">Class Performance</label>
+              <span class="mark-max-tag tag-performance" id="performance-max">/ 15</span>
+            </div>
+            <div class="input-unit-wrap">
+              <input
+                type="text"
+                id="performance"
+                class="num-input num-input-no-unit input-performance"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0"
+                aria-describedby="performance-max other-notice"
+              >
+            </div>
+          </div>
+
+          <div class="card card-accent card-accent-mid mark-card">
+            <div class="field-label-row">
+              <label for="mid-term" class="mark-card-title">Mid Term</label>
+              <span class="mark-max-tag tag-mid" id="mid-term-max">/ 45</span>
+            </div>
+            <div class="input-unit-wrap">
+              <input
+                type="text"
+                id="mid-term"
+                class="num-input num-input-no-unit input-mid"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0"
+                aria-describedby="mid-term-max other-notice"
+              >
+            </div>
+          </div>
+        </div>
+
+        <p class="field-notice" id="other-notice" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <!-- Section 4: Optional Final Exam Mark Estimator -->
+      <section class="card estimator-card card-estimator" aria-labelledby="estimator-toggle-label">
+        <button
+          type="button"
+          id="estimator-toggle"
+          class="estimator-toggle"
+          aria-expanded="false"
+          aria-controls="estimator-panel"
+        >
+          <div class="estimator-toggle-text">
+            <h2 id="estimator-toggle-label" class="card-title">Estimate Final Exam Mark (Optional)</h2>
+            <p class="card-desc">Find the approximate final exam range out of 180 for a target grade.</p>
+          </div>
+          <svg class="chevron-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div id="estimator-panel" class="collapsible-wrapper" aria-hidden="true">
+          <div class="collapsible-inner">
+            <div class="estimator-body">
+              <div class="estimator-topbar">
+                <span class="estimator-hint">Target Final Letter Grade (out of 300 total)</span>
+                <span class="estimator-max-grade" id="max-possible-grade">Max possible: 180.00 / 300 (B)</span>
+              </div>
+
+              <div class="grade-grid" id="grade-grid" role="group" aria-label="Select expected final letter grade"></div>
+
+              <div class="estimator-result" id="estimator-result" data-tier="emerald" aria-live="polite">
+                <div class="estimator-result-header">
+                  <span class="estimator-result-label" id="estimator-result-label">Required Final Exam Range</span>
+                  <span class="grade-meta-badge" id="estimator-grade-meta">A+ &middot; 240-300</span>
+                </div>
+
+                <div class="estimator-score-line">
+                  <strong class="estimator-range" id="estimator-range-value">120.00 &ndash; 180.00</strong>
+                  <span class="estimator-denom" id="estimator-range-denom">/ 180</span>
+                </div>
+
+                <!-- Visual Formula Breakdown -->
+                <div class="est-formula-grid" id="est-formula-grid" aria-label="Calculation breakdown">
+                  <div class="est-term">
+                    <span class="est-term-label">Grade Range</span>
+                    <span class="est-term-value" id="est-term-grade">240 &ndash; 300</span>
+                  </div>
+                  <span class="est-op" aria-hidden="true">&minus;</span>
+                  <div class="est-term">
+                    <span class="est-term-label">In-course</span>
+                    <span class="est-term-value" id="est-term-incourse">0.00</span>
+                  </div>
+                  <span class="est-op" aria-hidden="true">=</span>
+                  <div class="est-term est-term-output">
+                    <span class="est-term-label" id="est-term-output-label">Est. Final</span>
+                    <span class="est-term-value" id="est-term-result">180.00</span>
+                  </div>
+                </div>
+
+                <p class="estimator-message" id="estimator-message"></p>
+
+                <div class="range-meter" aria-hidden="true">
+                  <div class="range-meter-track">
+                    <div class="range-meter-fill" id="range-meter-fill"></div>
+                  </div>
+                  <div class="range-meter-ticks">
+                    <span>0</span>
+                    <span>45</span>
+                    <span>90</span>
+                    <span>135</span>
+                    <span>180</span>
+                  </div>
+                </div>
+              </div>
+
+              <details class="scale-details">
+                <summary class="scale-summary">View grading scale (BAUST / UGC)</summary>
+                <div class="table-scroll">
+                  <table class="scale-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Grade</th>
+                        <th scope="col">GP</th>
+                        <th scope="col">Percentage</th>
+                        <th scope="col">Marks (300)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="scale-table-body"></tbody>
+                  </table>
+                </div>
+              </details>
+
+              <p class="estimator-footnote">
+                Approximate estimate from total course marks (120 In-course + 180 Final = 300). Separate pass requirements, if applicable, are not factored in.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Hero Live Result Summary Card -->
+      <aside class="summary-column card-summary" aria-label="Live Result Summary">
+        <section class="hero-card" data-tier="low" id="hero-summary-card">
+          <div class="hero-header">
+            <span class="hero-eyebrow">Total In-course</span>
+            <span class="hero-percent-badge" id="total-percentage">
+              <span class="hero-tier-dot" aria-hidden="true"></span>
+              <span id="total-percentage-text">0.00%</span>
+            </span>
+          </div>
+
+          <div class="hero-score-row">
+            <span class="hero-score" id="total-score" aria-live="polite">0.00</span>
+            <span class="hero-max" id="total-max">/ 120</span>
+          </div>
+
+          <div class="hero-progress-wrap">
+            <div
+              class="hero-progress-track"
+              role="progressbar"
+              aria-label="In-course score progress"
+              aria-valuemin="0"
+              aria-valuemax="120"
+              aria-valuenow="0"
+              id="progress-track"
+            >
+              <div class="hero-progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="hero-progress-meta">
+              <span id="hero-tier-label">Below 40%</span>
+              <span>Out of 120</span>
+            </div>
+          </div>
+
+          <dl class="hero-pills-grid">
+            <div class="hero-pill">
+              <dt><span class="pill-dot dot-ct" aria-hidden="true"></span>CT</dt>
+              <dd><strong id="sum-ct">0.00</strong><span>/ 45</span></dd>
+            </div>
+            <div class="hero-pill">
+              <dt><span class="pill-dot dot-assignment" aria-hidden="true"></span>Assignment</dt>
+              <dd><strong id="sum-assignment">0.00</strong><span>/ 15</span></dd>
+            </div>
+            <div class="hero-pill">
+              <dt><span class="pill-dot dot-performance" aria-hidden="true"></span>Performance</dt>
+              <dd><strong id="sum-performance">0.00</strong><span>/ 15</span></dd>
+            </div>
+            <div class="hero-pill">
+              <dt><span class="pill-dot dot-mid" aria-hidden="true"></span>Mid</dt>
+              <dd><strong id="sum-mid">0.00</strong><span>/ 45</span></dd>
+            </div>
+          </dl>
+
+          <div class="hero-actions">
+            <button type="button" id="copy-btn" class="btn btn-hero-primary">
+              <svg class="btn-icon-copy" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <svg class="btn-icon-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span id="copy-btn-label">Copy Summary</span>
+            </button>
+
+            <button type="button" id="reset-btn" class="btn btn-hero-ghost">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <span>Reset</span>
+            </button>
+          </div>
+
+          <p class="hero-action-status" id="action-status" role="status" aria-live="polite"></p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <p>BAUST In-course Mark Calculation &middot; <span class="nowrap">120 In-course + 180 Final = 300</span></p>
+      <p class="footer-note">Edit <code>grading-scale.js</code> to update grade boundaries. Works offline once loaded.</p>
+    </footer>
+  </div>
+
+  <script src="grading-scale.js"></script>
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
