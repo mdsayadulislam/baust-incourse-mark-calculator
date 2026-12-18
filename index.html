@@ -47,12 +47,17 @@
           </svg>
         </div>
         <div>
-          <h1 class="app-title">BAUST In-course Mark Calculation</h1>
-          <p class="app-subtitle">CT 45 &middot; Assignment 15 &middot; Performance 15 &middot; Mid Term 45</p>
+          <h1 class="app-title" data-i18n="appTitle">BAUST In-course Mark Calculation</h1>
+          <p class="app-subtitle" data-i18n="appSubtitle">CT 45 &middot; Assignment 15 &middot; Performance 15 &middot; Mid Term 45</p>
         </div>
       </div>
 
       <div class="header-actions">
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+          <button type="button" id="lang-en-btn" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" id="lang-bn-btn" class="lang-btn" data-lang="bn" aria-pressed="false">বাং</button>
+        </div>
+
         <button
           type="button"
           id="install-btn"
@@ -375,8 +380,43 @@
         <div id="estimator-panel" class="collapsible-wrapper" aria-hidden="true">
           <div class="collapsible-inner">
             <div class="estimator-body">
+              <div class="estimator-mode-row">
+                <div class="mode-switch" role="tablist" aria-label="Estimator mode">
+                  <button
+                    type="button"
+                    id="mode-target-btn"
+                    class="mode-switch-btn is-active"
+                    role="tab"
+                    aria-selected="true"
+                    data-mode="target"
+                  >
+                    Target Grade
+                  </button>
+                  <button
+                    type="button"
+                    id="mode-range-btn"
+                    class="mode-switch-btn"
+                    role="tab"
+                    aria-selected="false"
+                    data-mode="range"
+                  >
+                    Grade Range
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  id="pass-stat-pill"
+                  class="pass-stat-pill"
+                  title="Select Pass (D = 120/300)"
+                >
+                  <span class="pass-pill-label">Min to Pass (D = 120/300):</span>
+                  <strong class="pass-pill-value" id="pass-stat-value">120.00 / 180</strong>
+                </button>
+              </div>
+
               <div class="estimator-topbar">
-                <span class="estimator-hint">Target Final Letter Grade (out of 300 total)</span>
+                <span class="estimator-hint" id="estimator-hint">Target Letter Grade (minimum mark out of 180)</span>
                 <span class="estimator-max-grade" id="max-possible-grade">Max possible: 180.00 / 300 (B)</span>
               </div>
 
@@ -514,7 +554,36 @@
               <svg class="btn-icon-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              <span id="copy-btn-label">Copy Summary</span>
+              <span id="copy-btn-label" data-i18n="copySummary">Copy Summary</span>
+            </button>
+
+            <button type="button" id="download-card-btn" class="btn btn-hero-ghost" title="Download PNG Result Card">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span data-i18n="downloadCard">Result Card</span>
+            </button>
+
+            <button type="button" id="share-link-btn" class="btn btn-hero-ghost" title="Copy Shareable Link">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              <span data-i18n="shareLink">Share Link</span>
+            </button>
+
+            <button type="button" id="save-course-shortcut-btn" class="btn btn-hero-ghost">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              <span data-i18n="saveCourse">Save Course</span>
             </button>
 
             <button type="button" id="reset-btn" class="btn btn-hero-ghost">
@@ -522,13 +591,89 @@
                 <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
                 <path d="M3 3v5h5"></path>
               </svg>
-              <span>Reset</span>
+              <span data-i18n="reset">Reset</span>
             </button>
           </div>
 
           <p class="hero-action-status" id="action-status" role="status" aria-live="polite"></p>
         </section>
       </aside>
+
+      <!-- Section 5: Multi-Course Saver & Semester Dashboard -->
+      <section class="card card-courses" id="saved-courses-section" aria-labelledby="courses-section-heading">
+        <div class="courses-header">
+          <div>
+            <h2 id="courses-section-heading" class="card-title">Saved Courses &amp; Semester</h2>
+            <p class="card-desc">Save courses locally in your browser to compare marks and estimate SGPA.</p>
+          </div>
+
+          <div class="semester-summary-bar" id="semester-summary-bar" aria-label="Semester Summary">
+            <div class="sem-stat-pill">
+              <span class="sem-stat-label">Courses</span>
+              <strong class="sem-stat-val" id="sem-total-courses">0</strong>
+            </div>
+            <div class="sem-stat-pill">
+              <span class="sem-stat-label">Credits</span>
+              <strong class="sem-stat-val" id="sem-total-credits">0.0</strong>
+            </div>
+            <div class="sem-stat-pill sem-stat-sgpa" id="sem-sgpa-pill">
+              <span class="sem-stat-label">Exp. SGPA</span>
+              <strong class="sem-stat-val" id="sem-expected-sgpa">&mdash;</strong>
+            </div>
+          </div>
+        </div>
+
+        <form id="course-save-form" class="course-save-form" novalidate>
+          <div class="course-form-field course-form-name">
+            <label for="course-name-input" class="sub-field-label">Course Code / Name</label>
+            <input
+              type="text"
+              id="course-name-input"
+              class="text-input"
+              maxlength="40"
+              autocomplete="off"
+              placeholder="e.g. CSE 3101"
+              required
+            >
+          </div>
+
+          <div class="course-form-field course-form-credit">
+            <label for="course-credit-input" class="sub-field-label">Credit Hour (opt.)</label>
+            <input
+              type="text"
+              id="course-credit-input"
+              class="num-input num-input-no-unit"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="e.g. 3.0"
+            >
+          </div>
+
+          <div class="course-form-field course-form-grade">
+            <label for="course-grade-select" class="sub-field-label">Target Grade (opt.)</label>
+            <select id="course-grade-select" class="select-input" aria-label="Target or expected letter grade for SGPA">
+              <option value="">None</option>
+            </select>
+          </div>
+
+          <div class="course-form-actions">
+            <button type="submit" id="course-save-btn" class="btn btn-primary-solid">
+              <span id="course-save-btn-label">Save Course</span>
+            </button>
+            <button type="button" id="course-cancel-edit-btn" class="btn btn-secondary-outline" hidden>
+              Cancel
+            </button>
+          </div>
+        </form>
+
+        <p class="field-notice" id="courses-notice" role="status" aria-live="polite" hidden></p>
+
+        <div class="saved-courses-empty" id="saved-courses-empty">
+          No courses saved yet. Enter your marks above and save a course to track your semester.
+        </div>
+
+        <ul class="saved-courses-list" id="saved-courses-list" aria-label="Saved courses" hidden></ul>
+      </section>
     </main>
 
     <footer class="app-footer">

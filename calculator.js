@@ -337,6 +337,251 @@
   }
 
   /**
+   * Computes the minimum Final Exam mark required (out of finalExamMax) to
+   * achieve at least the given target grade (Target Grade Reverse Planner).
+   */
+  function planTargetGrade(inCourseTotal, gradeEntry, finalExamMax) {
+    const maxFinal = typeof finalExamMax === 'number' ? finalExamMax : 180;
+    const current = Number.isFinite(inCourseTotal) ? inCourseTotal : 0;
+
+    if (!gradeEntry) {
+      return null;
+    }
+
+    const rawRequired = roundTo(gradeEntry.minTotal - current, 2);
+    if (rawRequired <= 0) {
+      return {
+        status: 'secured',
+        grade: gradeEntry,
+        rawRequired: rawRequired,
+        requiredMark: 0,
+        percentOfFinal: 0,
+        shortfall: 0,
+        maxPossibleTotal: roundTo(current + maxFinal, 2),
+      };
+    }
+
+    if (rawRequired > maxFinal) {
+      return {
+        status: 'unreachable',
+        grade: gradeEntry,
+        rawRequired: rawRequired,
+        requiredMark: rawRequired,
+        percentOfFinal: null,
+        shortfall: roundTo(rawRequired - maxFinal, 2),
+        maxPossibleTotal: roundTo(current + maxFinal, 2),
+      };
+    }
+
+    return {
+      status: 'achievable',
+      grade: gradeEntry,
+      rawRequired: rawRequired,
+      requiredMark: rawRequired,
+      percentOfFinal: (rawRequired / maxFinal) * 100,
+      shortfall: 0,
+      maxPossibleTotal: roundTo(current + maxFinal, 2),
+    };
+  }
+
+  /**
+   * Computes the minimum Final Exam mark needed to pass (grade D = 120/300).
+   */
+  function computePassRequirement(inCourseTotal, scale, finalExamMax) {
+    const maxFinal = typeof finalExamMax === 'number' ? finalExamMax : 180;
+    const current = Number.isFinite(inCourseTotal) ? inCourseTotal : 0;
+    const passEntry =
+      (Array.isArray(scale) &&
+        scale.find(function (entry) {
+          return entry.grade === 'D';
+        })) || { grade: 'D', minTotal: 120, gpa: 2.0 };
+
+    const rawRequired = roundTo(passEntry.minTotal - current, 2);
+    const secured = rawRequired <= 0;
+    const requiredMark = secured ? 0 : rawRequired;
+    const unreachable = requiredMark > maxFinal;
+
+    return {
+      grade: passEntry.grade,
+      minTotal: passEntry.minTotal,
+      requiredMark: requiredMark,
+      secured: secured,
+      unreachable: unreachable,
+      percentOfFinal: unreachable ? null : (requiredMark / maxFinal) * 100,
+    };
+  }
+
+  /**
+   * Computes semester summary metrics (course count, total credits, expected SGPA).
+   * Each course: { creditHours, targetGrade }
+   */
+  function computeSemesterSummary(courses, scale) {
+    const list = Array.isArray(courses) ? courses : [];
+    const gradeMap = Object.create(null);
+    if (Array.isArray(scale)) {
+      scale.forEach(function (entry) {
+        if (entry && entry.grade) {
+          gradeMap[entry.grade] = entry.gpa;
+        }
+      });
+    }
+
+    let totalCredits = 0;
+    let gradedCredits = 0;
+    let weightedPoints = 0;
+    let gradedCount = 0;
+
+    list.forEach(function (course) {
+      if (!course || typeof course !== 'object') {
+        return;
+      }
+      const credit = Number(course.creditHours);
+      const hasCredit = Number.isFinite(credit) && credit > 0;
+      if (hasCredit) {
+        totalCredits += credit;
+      }
+      if (
+        hasCredit &&
+        typeof course.targetGrade === 'string' &&
+        Object.prototype.hasOwnProperty.call(gradeMap, course.targetGrade)
+      ) {
+        gradedCredits += credit;
+        weightedPoints += credit * gradeMap[course.targetGrade];
+        gradedCount += 1;
+      }
+    });
+
+    return {
+      totalCourses: list.length,
+      totalCredits: roundTo(totalCredits, 2),
+      gradedCredits: roundTo(gradedCredits, 2),
+      gradedCount: gradedCount,
+      expectedSgpa: gradedCredits > 0 ? roundTo(weightedPoints / gradedCredits, 2) : null,
+    };
+  }
+
+  /**
+   * Encodes calculator state into compact URL query string (without leading '?').
+   */
+  function encodeShareParams(payload) {
+    const data = payload || {};
+    const params = new URLSearchParams();
+    const cts = Array.isArray(data.cts) ? data.cts : [];
+
+    const ctTokens = cts.map(function (item) {
+      const ct = item || {};
+      const obt = typeof ct.obtained === 'string' ? ct.obtained.trim() : '';
+      const fullToken =
+        ct.fullPreset === 'custom'
+          ? 'c' + (typeof ct.customFull === 'string' ? ct.customFull.trim() : '')
+          : String(ct.fullPreset || '15');
+      const abs = ct.isAbsent ? '1' : '0';
+      return [obt, fullToken, abs].join(':');
+    });
+
+    if (ctTokens.length > 0) {
+      params.set('ct', ctTokens.join(','));
+    }
+    if (data.assignment) {
+      params.set('asg', String(data.assignment).trim());
+    }
+    if (data.performance) {
+      params.set('perf', String(data.performance).trim());
+    }
+    if (data.midTerm) {
+      params.set('mid', String(data.midTerm).trim());
+    }
+    if (data.selectedGrade) {
+      params.set('g', String(data.selectedGrade));
+    }
+    if (data.estimatorMode === 'target' || data.estimatorMode === 'range') {
+      params.set('m', data.estimatorMode);
+    }
+    if (data.courseName && String(data.courseName).trim()) {
+      params.set('c', String(data.courseName).trim().slice(0, 40));
+    }
+
+    return params.toString();
+  }
+
+  /**
+   * Decodes URL query string into calculator state. Returns null if no share params exist.
+   */
+  function decodeShareParams(searchString, config, scale) {
+    const raw = typeof searchString === 'string' ? searchString.replace(/^\?/, '') : '';
+    if (!raw) {
+      return null;
+    }
+
+    const params = new URLSearchParams(raw);
+    const hasKnownKey =
+      params.has('ct') ||
+      params.has('asg') ||
+      params.has('perf') ||
+      params.has('mid') ||
+      params.has('g') ||
+      params.has('c');
+
+    if (!hasKnownKey) {
+      return null;
+    }
+
+    const ctCount = (config && config.ctCount) || 3;
+    const defaultFull = String((config && config.defaultCtFullMarks) || 15);
+    const allowedPresets = new Set(['10', '15', '20']);
+
+    const ctRaw = params.get('ct') || '';
+    const ctParts = ctRaw ? ctRaw.split(',') : [];
+    const cts = [];
+
+    for (let i = 0; i < ctCount; i += 1) {
+      const token = ctParts[i] || '';
+      const segments = token.split(':');
+      const obtained = segments[0] || '';
+      const fullToken = segments[1] || defaultFull;
+      const isAbsent = segments[2] === '1';
+
+      let fullPreset = defaultFull;
+      let customFull = '';
+      if (fullToken.startsWith('c')) {
+        fullPreset = 'custom';
+        customFull = fullToken.slice(1);
+      } else if (allowedPresets.has(fullToken)) {
+        fullPreset = fullToken;
+      }
+
+      cts.push({
+        obtained: obtained,
+        fullPreset: fullPreset,
+        customFull: customFull,
+        isAbsent: isAbsent,
+      });
+    }
+
+    const gradeParam = params.get('g') || '';
+    const validGrade =
+      Array.isArray(scale) &&
+      scale.some(function (entry) {
+        return entry.grade === gradeParam;
+      })
+        ? gradeParam
+        : null;
+
+    const modeParam = params.get('m');
+    const estimatorMode = modeParam === 'range' || modeParam === 'target' ? modeParam : null;
+
+    return {
+      cts: cts,
+      assignment: params.get('asg') || '',
+      performance: params.get('perf') || '',
+      midTerm: params.get('mid') || '',
+      selectedGrade: validGrade,
+      estimatorMode: estimatorMode,
+      courseName: (params.get('c') || '').trim().slice(0, 40),
+    };
+  }
+
+  /**
    * Formats a clean plain-text summary suitable for clipboard sharing.
    */
   function formatSummaryText(summary, estimate, config) {
@@ -506,6 +751,11 @@
     computeInCourseSummary: computeInCourseSummary,
     estimateFinalExam: estimateFinalExam,
     findMaxAchievableGrade: findMaxAchievableGrade,
+    planTargetGrade: planTargetGrade,
+    computePassRequirement: computePassRequirement,
+    computeSemesterSummary: computeSemesterSummary,
+    encodeShareParams: encodeShareParams,
+    decodeShareParams: decodeShareParams,
     getScoreTier: getScoreTier,
     getGradeColorTier: getGradeColorTier,
     formatSummaryText: formatSummaryText,

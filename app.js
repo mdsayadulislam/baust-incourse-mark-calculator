@@ -9,8 +9,131 @@
   const CALC = window.BAUST_CALC;
 
   const THEME_STORAGE_KEY = 'baust-incourse-theme';
+  const LANG_STORAGE_KEY = 'baust-incourse-lang';
   const STATE_STORAGE_KEY = 'baust-incourse-state-v2';
   const LEGACY_STATE_KEY = 'baust-incourse-state-v1';
+  const COURSES_STORAGE_KEY = 'baust-incourse-courses-v1';
+
+  const I18N = {
+    en: {
+      appTitle: 'BAUST In-course Mark Calculation',
+      appSubtitle: 'CT 45 · Assignment 15 · Performance 15 · Mid Term 45',
+      ctTitle: 'Class Test (CT) Marks',
+      ctDesc: 'Each CT is normalized to 15; best 2 count toward 45.',
+      outOf45: 'Out of 45',
+      outOf75: 'Out of 75',
+      outOf120: 'Out of 120',
+      absent: 'Absent',
+      obtained: 'Obtained',
+      outOf: 'Out of',
+      customMax: 'Custom max',
+      pending: 'Pending',
+      counted: 'Counted',
+      dropped: 'Dropped',
+      otherTitle: 'Other In-course Marks',
+      otherDesc: 'Empty fields are treated as 0.',
+      assignment: 'Assignment',
+      performance: 'Class Performance',
+      midTerm: 'Mid Term',
+      totalInCourse: 'Total In-course',
+      ctShort: 'CT',
+      perfShort: 'Performance',
+      midShort: 'Mid',
+      copySummary: 'Copy Summary',
+      copied: 'Copied',
+      downloadCard: 'Result Card',
+      shareLink: 'Share Link',
+      saveCourse: 'Save Course',
+      updateCourse: 'Update Course',
+      cancel: 'Cancel',
+      reset: 'Reset',
+      estimatorTitle: 'Estimate Final Exam Mark (Optional)',
+      estimatorDesc: 'Find the approximate final exam range out of 180 for a target grade.',
+      modeTarget: 'Target Grade',
+      modeRange: 'Grade Range',
+      minToPass: 'Min to Pass (D = 120/300):',
+      securedShort: 'Secured!',
+      viewScale: 'View grading scale (BAUST / UGC)',
+      coursesTitle: 'Saved Courses & Semester',
+      coursesDesc: 'Save courses locally in your browser to compare marks and estimate SGPA.',
+      coursesCount: 'Courses',
+      creditsCount: 'Credits',
+      expSgpa: 'Exp. SGPA',
+      courseNameLabel: 'Course Code / Name',
+      creditLabel: 'Credit Hour (opt.)',
+      targetGradeLabel: 'Target Grade (opt.)',
+      emptyCourses: 'No courses saved yet. Enter your marks above and save a course to track your semester.',
+      load: 'Load',
+      edit: 'Edit',
+      del: 'Delete',
+      enterCtPrompt: 'Enter CT marks. Empty fields count as 0.',
+      summaryCopied: 'Summary copied to clipboard.',
+      shareLinkCopied: 'Shareable link copied to clipboard.',
+      cardDownloaded: 'Result card PNG downloaded.',
+      loadedShared: 'Loaded shared calculation from link.',
+      marksReset: 'All marks reset.',
+    },
+    bn: {
+      appTitle: 'BAUST ইন-কোর্স নম্বর হিসাব',
+      appSubtitle: 'সিটি ৪৫ · অ্যাসাইনমেন্ট ১৫ · পারফরম্যান্স ১৫ · মিড টার্ম ৪৫',
+      ctTitle: 'ক্লাস টেস্ট (CT) নম্বর',
+      ctDesc: 'প্রতিটি সিটি ১৫-তে রূপান্তরিত হয়; সেরা ২টি মিলে ৪৫ নম্বর।',
+      outOf45: '৪৫ এর মধ্যে',
+      outOf75: '৭৫ এর মধ্যে',
+      outOf120: '১২০ এর মধ্যে',
+      absent: 'অনুপস্থিত',
+      obtained: 'প্রাপ্ত নম্বর',
+      outOf: 'পূর্ণমান',
+      customMax: 'কাস্টম পূর্ণমান',
+      pending: 'বাকি',
+      counted: 'গণ্য',
+      dropped: 'বাদ',
+      otherTitle: 'অন্যান্য ইন-কোর্স নম্বর',
+      otherDesc: 'খালি ঘর ০ হিসেবে গণ্য হবে।',
+      assignment: 'অ্যাসাইনমেন্ট',
+      performance: 'ক্লাস পারফরম্যান্স',
+      midTerm: 'মিড টার্ম',
+      totalInCourse: 'মোট ইন-কোর্স',
+      ctShort: 'সিটি',
+      perfShort: 'পারফরম্যান্স',
+      midShort: 'মিড',
+      copySummary: 'সারাংশ কপি',
+      copied: 'কপি হয়েছে',
+      downloadCard: 'রেজাল্ট কার্ড',
+      shareLink: 'শেয়ার লিংক',
+      saveCourse: 'কোর্স সেভ',
+      updateCourse: 'আপডেট করুন',
+      cancel: 'বাতিল',
+      reset: 'রিসেট',
+      estimatorTitle: 'ফাইনাল পরীক্ষার নম্বর অনুমান (ঐচ্ছিক)',
+      estimatorDesc: 'কাঙ্ক্ষিত গ্রেডের জন্য ১৮০-এর মধ্যে প্রয়োজনীয় ফাইনাল নম্বর দেখুন।',
+      modeTarget: 'টার্গেট গ্রেড',
+      modeRange: 'গ্রেড রেঞ্জ',
+      minToPass: 'পাস করতে ন্যূনতম (D = ১২০/৩০০):',
+      securedShort: 'নিশ্চিত!',
+      viewScale: 'গ্রেডিং স্কেল দেখুন (BAUST / UGC)',
+      coursesTitle: 'সংরক্ষিত কোর্স ও সেমিস্টার',
+      coursesDesc: 'ব্রাউজারে কোর্স সেভ করে নম্বর তুলনা ও সম্ভাব্য SGPA হিসাব করুন।',
+      coursesCount: 'কোর্স',
+      creditsCount: 'ক্রেডিট',
+      expSgpa: 'সম্ভাব্য SGPA',
+      courseNameLabel: 'কোর্স কোড / নাম',
+      creditLabel: 'ক্রেডিট আওয়ার (ঐচ্ছিক)',
+      targetGradeLabel: 'টার্গেট গ্রেড (ঐচ্ছিক)',
+      emptyCourses: 'এখনো কোনো কোর্স সেভ করা হয়নি। উপরে নম্বর দিয়ে কোর্স সেভ করুন।',
+      load: 'লোড',
+      edit: 'এডিট',
+      del: 'মুছুন',
+      enterCtPrompt: 'সিটি নম্বর লিখুন। খালি ঘর ০ হিসেবে গণ্য হবে।',
+      summaryCopied: 'সারাংশ ক্লিপবোর্ডে কপি হয়েছে।',
+      shareLinkCopied: 'শেয়ার লিংক ক্লিপবোর্ডে কপি হয়েছে।',
+      cardDownloaded: 'রেজাল্ট কার্ড PNG ডাউনলোড হয়েছে।',
+      loadedShared: 'শেয়ার করা লিংক থেকে নম্বর লোড হয়েছে।',
+      marksReset: 'সব নম্বর রিসেট করা হয়েছে।',
+    },
+  };
+
+  let currentLang = 'en';
 
   function createDefaultCtItem() {
     return {
@@ -27,8 +150,12 @@
     performance: '',
     midTerm: '',
     estimatorOpen: false,
+    estimatorMode: 'target',
     selectedGrade: GRADING_SCALE[0] ? GRADING_SCALE[0].grade : 'A+',
   };
+
+  let savedCourses = [];
+  let editingCourseId = null;
 
   let statusTimer = null;
   let copyTimer = null;
@@ -36,6 +163,8 @@
 
   const els = {
     metaThemeColor: document.getElementById('meta-theme-color'),
+    langEnBtn: document.getElementById('lang-en-btn'),
+    langBnBtn: document.getElementById('lang-bn-btn'),
     installBtn: document.getElementById('install-btn'),
     themeToggle: document.getElementById('theme-toggle'),
     ctRows: [
@@ -114,10 +243,18 @@
     sumMid: document.getElementById('sum-mid'),
     copyBtn: document.getElementById('copy-btn'),
     copyBtnLabel: document.getElementById('copy-btn-label'),
+    downloadCardBtn: document.getElementById('download-card-btn'),
+    shareLinkBtn: document.getElementById('share-link-btn'),
+    saveCourseShortcutBtn: document.getElementById('save-course-shortcut-btn'),
     resetBtn: document.getElementById('reset-btn'),
     actionStatus: document.getElementById('action-status'),
     estimatorToggle: document.getElementById('estimator-toggle'),
     estimatorPanel: document.getElementById('estimator-panel'),
+    modeTargetBtn: document.getElementById('mode-target-btn'),
+    modeRangeBtn: document.getElementById('mode-range-btn'),
+    passStatPill: document.getElementById('pass-stat-pill'),
+    passStatValue: document.getElementById('pass-stat-value'),
+    estimatorHint: document.getElementById('estimator-hint'),
     maxPossibleGrade: document.getElementById('max-possible-grade'),
     gradeGrid: document.getElementById('grade-grid'),
     estimatorResult: document.getElementById('estimator-result'),
@@ -132,6 +269,21 @@
     estimatorMessage: document.getElementById('estimator-message'),
     rangeMeterFill: document.getElementById('range-meter-fill'),
     scaleTableBody: document.getElementById('scale-table-body'),
+    savedCoursesSection: document.getElementById('saved-courses-section'),
+    semTotalCourses: document.getElementById('sem-total-courses'),
+    semTotalCredits: document.getElementById('sem-total-credits'),
+    semSgpaPill: document.getElementById('sem-sgpa-pill'),
+    semExpectedSgpa: document.getElementById('sem-expected-sgpa'),
+    courseSaveForm: document.getElementById('course-save-form'),
+    courseNameInput: document.getElementById('course-name-input'),
+    courseCreditInput: document.getElementById('course-credit-input'),
+    courseGradeSelect: document.getElementById('course-grade-select'),
+    courseSaveBtn: document.getElementById('course-save-btn'),
+    courseSaveBtnLabel: document.getElementById('course-save-btn-label'),
+    courseCancelEditBtn: document.getElementById('course-cancel-edit-btn'),
+    coursesNotice: document.getElementById('courses-notice'),
+    savedCoursesEmpty: document.getElementById('saved-courses-empty'),
+    savedCoursesList: document.getElementById('saved-courses-list'),
   };
 
   function getCtFullMarksRaw(ctItem) {
@@ -182,6 +334,121 @@
     }
   }
 
+  function t(key) {
+    const dict = I18N[currentLang] || I18N.en;
+    return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : I18N.en[key] || key;
+  }
+
+  function setTextById(id, text) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.textContent = text;
+    }
+  }
+
+  function setTextBySelector(selector, text) {
+    const nodes = document.querySelectorAll(selector);
+    nodes.forEach(function (node) {
+      node.textContent = text;
+    });
+  }
+
+  function applyLanguage(lang) {
+    currentLang = lang === 'bn' ? 'bn' : 'en';
+    document.documentElement.setAttribute('lang', currentLang);
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    } catch (e) {
+      // Ignore storage errors.
+    }
+
+    if (els.langEnBtn && els.langBnBtn) {
+      const isBn = currentLang === 'bn';
+      els.langEnBtn.classList.toggle('is-active', !isBn);
+      els.langEnBtn.setAttribute('aria-pressed', !isBn ? 'true' : 'false');
+      els.langBnBtn.classList.toggle('is-active', isBn);
+      els.langBnBtn.setAttribute('aria-pressed', isBn ? 'true' : 'false');
+    }
+
+    document.querySelectorAll('[data-i18n]').forEach(function (node) {
+      const key = node.getAttribute('data-i18n');
+      if (key) {
+        node.textContent = t(key);
+      }
+    });
+
+    setTextById('ct-section-heading', t('ctTitle'));
+    const ctHeaderDesc = document.querySelector('.card-ct .card-desc');
+    if (ctHeaderDesc) ctHeaderDesc.textContent = t('ctDesc');
+    setTextById('other-section-heading', t('otherTitle'));
+    const otherHeaderDesc = document.querySelector('.card-other .card-desc');
+    if (otherHeaderDesc) otherHeaderDesc.textContent = t('otherDesc');
+    const otherPill = document.querySelector('.card-other .meta-pill');
+    if (otherPill) otherPill.textContent = t('outOf75');
+
+    setTextBySelector('.absent-toggle span', t('absent'));
+    setTextBySelector('.ct-badge.is-absent', t('absent'));
+    for (let i = 0; i < 3; i += 1) {
+      const obtLbl = document.querySelector('label[for="ct-' + (i + 1) + '"].sub-field-label');
+      if (obtLbl) obtLbl.textContent = t('obtained');
+      const fullLbl = document.querySelector('label[for="ct-full-' + i + '"]');
+      if (fullLbl) fullLbl.textContent = t('outOf');
+      const custLbl = document.querySelector('label[for="ct-custom-' + i + '"]');
+      if (custLbl) custLbl.textContent = t('customMax');
+    }
+
+    setTextBySelector('label[for="assignment"]', t('assignment'));
+    setTextBySelector('label[for="performance"]', t('performance'));
+    setTextBySelector('label[for="mid-term"]', t('midTerm'));
+
+    const heroEyebrow = document.querySelector('.hero-eyebrow');
+    if (heroEyebrow) heroEyebrow.textContent = t('totalInCourse');
+    const heroOutOf = document.querySelector('.hero-progress-meta span:last-child');
+    if (heroOutOf) heroOutOf.textContent = t('outOf120');
+
+    setTextById('estimator-toggle-label', t('estimatorTitle'));
+    const estDesc = document.querySelector('.estimator-toggle-text .card-desc');
+    if (estDesc) estDesc.textContent = t('estimatorDesc');
+    setTextById('mode-target-btn', t('modeTarget'));
+    setTextById('mode-range-btn', t('modeRange'));
+    setTextBySelector('.pass-pill-label', t('minToPass'));
+    setTextBySelector('.scale-summary', t('viewScale'));
+
+    setTextById('courses-section-heading', t('coursesTitle'));
+    const coursesDesc = document.querySelector('.card-courses .card-desc');
+    if (coursesDesc) coursesDesc.textContent = t('coursesDesc');
+    const semLabels = document.querySelectorAll('.sem-stat-label');
+    if (semLabels[0]) semLabels[0].textContent = t('coursesCount');
+    if (semLabels[1]) semLabels[1].textContent = t('creditsCount');
+    if (semLabels[2]) semLabels[2].textContent = t('expSgpa');
+
+    setTextBySelector('label[for="course-name-input"]', t('courseNameLabel'));
+    setTextBySelector('label[for="course-credit-input"]', t('creditLabel'));
+    setTextBySelector('label[for="course-grade-select"]', t('targetGradeLabel'));
+    if (els.courseSaveBtnLabel) {
+      els.courseSaveBtnLabel.textContent = editingCourseId ? t('updateCourse') : t('saveCourse');
+    }
+    if (els.courseCancelEditBtn) {
+      els.courseCancelEditBtn.textContent = t('cancel');
+    }
+    if (els.savedCoursesEmpty) {
+      els.savedCoursesEmpty.textContent = t('emptyCourses');
+    }
+  }
+
+  function loadSavedLanguage() {
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === 'bn' || saved === 'en') {
+        applyLanguage(saved);
+        return;
+      }
+    } catch (e) {
+      // Ignore storage errors.
+    }
+    applyLanguage('en');
+  }
+
   function loadSavedState() {
     try {
       const rawV2 = localStorage.getItem(STATE_STORAGE_KEY);
@@ -206,6 +473,9 @@
           if (typeof saved.performance === 'string') state.performance = saved.performance;
           if (typeof saved.midTerm === 'string') state.midTerm = saved.midTerm;
           if (typeof saved.estimatorOpen === 'boolean') state.estimatorOpen = saved.estimatorOpen;
+          if (saved.estimatorMode === 'target' || saved.estimatorMode === 'range') {
+            state.estimatorMode = saved.estimatorMode;
+          }
           if (
             typeof saved.selectedGrade === 'string' &&
             GRADING_SCALE.some(function (entry) {
@@ -437,6 +707,27 @@
     els.gradeGrid.appendChild(gridFrag);
     els.scaleTableBody.innerHTML = '';
     els.scaleTableBody.appendChild(tableFrag);
+
+    if (els.courseGradeSelect) {
+      const selectFrag = document.createDocumentFragment();
+      const noneOpt = document.createElement('option');
+      noneOpt.value = '';
+      noneOpt.textContent = 'None';
+      selectFrag.appendChild(noneOpt);
+
+      GRADING_SCALE.forEach(function (entry) {
+        if (entry.exclusiveMax) {
+          return;
+        }
+        const opt = document.createElement('option');
+        opt.value = entry.grade;
+        opt.textContent = entry.grade + ' (' + CALC.formatScore(entry.gpa) + ')';
+        selectFrag.appendChild(opt);
+      });
+
+      els.courseGradeSelect.innerHTML = '';
+      els.courseGradeSelect.appendChild(selectFrag);
+    }
   }
 
   function getSelectedGradeEntry() {
@@ -508,15 +799,15 @@
       if (!ct.hasAnyEntered) {
         row.classList.add('is-neutral');
         badge.classList.add('is-neutral');
-        badge.textContent = 'Pending';
+        badge.textContent = t('pending');
       } else if (entry.counted) {
         row.classList.add(entry.isAbsent ? 'is-absent-counted' : 'is-counted');
         badge.classList.add('is-counted');
-        badge.textContent = 'Counted';
+        badge.textContent = t('counted');
       } else {
         row.classList.add('is-dropped');
         badge.classList.add('is-dropped');
-        badge.textContent = 'Dropped';
+        badge.textContent = t('dropped');
       }
     });
 
@@ -527,13 +818,13 @@
     const multLabel = CALC.formatCompact(ct.multiplier);
 
     if (ct.hasAnyEntered) {
-      const c1Label = c1.label + (c1.isAbsent ? ' (Absent)' : '');
-      const c2Label = c2.label + (c2.isAbsent ? ' (Absent)' : '');
-      const dLabel = d.label + (d.isAbsent ? ' (Absent)' : '');
+      const c1Label = c1.label + (c1.isAbsent ? ' (' + t('absent') + ')' : '');
+      const c2Label = c2.label + (c2.isAbsent ? ' (' + t('absent') + ')' : '');
+      const dLabel = d.label + (d.isAbsent ? ' (' + t('absent') + ')' : '');
       els.ctSelectionText.textContent =
-        'Counted: ' + c1Label + ', ' + c2Label + ' \u00b7 Dropped: ' + dLabel;
+        t('counted') + ': ' + c1Label + ', ' + c2Label + ' \u00b7 ' + t('dropped') + ': ' + dLabel;
     } else {
-      els.ctSelectionText.textContent = 'Enter CT marks. Empty fields count as 0.';
+      els.ctSelectionText.textContent = t('enterCtPrompt');
     }
 
     els.ctFormulaExpr.textContent =
@@ -561,7 +852,8 @@
     els.sumMid.textContent = CALC.formatScore(summary.midTerm.value);
 
     // Keep static max labels synced with grading-scale.js
-    els.ctConvertedPill.textContent = 'Out of ' + COURSE_CONFIG.ctConvertedMax;
+    els.ctConvertedPill.textContent =
+      currentLang === 'bn' ? t('outOf45') : 'Out of ' + COURSE_CONFIG.ctConvertedMax;
     els.assignmentMax.textContent = '/ ' + COURSE_CONFIG.assignmentMax;
     els.performanceMax.textContent = '/ ' + COURSE_CONFIG.performanceMax;
     els.midTermMax.textContent = '/ ' + COURSE_CONFIG.midTermMax;
@@ -573,7 +865,30 @@
   function renderEstimator(inCourseTotal) {
     const finalMax = COURSE_CONFIG.finalExamMax;
     const grandMax = COURSE_CONFIG.grandTotalMax;
+    const isTargetMode = state.estimatorMode === 'target';
     const maxAchievable = CALC.findMaxAchievableGrade(inCourseTotal, GRADING_SCALE, finalMax);
+    const passReq = CALC.computePassRequirement(inCourseTotal, GRADING_SCALE, finalMax);
+
+    // Sync mode switch & hint
+    if (els.modeTargetBtn && els.modeRangeBtn) {
+      els.modeTargetBtn.classList.toggle('is-active', isTargetMode);
+      els.modeTargetBtn.setAttribute('aria-selected', isTargetMode ? 'true' : 'false');
+      els.modeRangeBtn.classList.toggle('is-active', !isTargetMode);
+      els.modeRangeBtn.setAttribute('aria-selected', !isTargetMode ? 'true' : 'false');
+    }
+    if (els.estimatorHint) {
+      els.estimatorHint.textContent = isTargetMode
+        ? 'Target Letter Grade (minimum mark out of ' + finalMax + ')'
+        : 'Target Final Letter Grade (out of ' + grandMax + ' total)';
+    }
+
+    // Update Minimum to Pass (D = 120/300) quick stat pill
+    if (els.passStatPill && els.passStatValue) {
+      els.passStatPill.classList.toggle('is-secured', passReq.secured);
+      els.passStatValue.textContent = passReq.secured
+        ? '0.00 / ' + finalMax + ' (' + t('securedShort') + ')'
+        : CALC.formatScore(passReq.requiredMark) + ' / ' + finalMax;
+    }
 
     if (maxAchievable.entry) {
       els.maxPossibleGrade.textContent =
@@ -586,16 +901,23 @@
         ')';
     }
 
+    if (isTargetMode && state.selectedGrade === 'F') {
+      state.selectedGrade = 'D';
+    }
+
     const gradeBtns = els.gradeGrid.querySelectorAll('.grade-btn');
     gradeBtns.forEach(function (btn) {
       const gradeKey = btn.dataset.grade;
       const entry = GRADING_SCALE.find(function (item) {
         return item.grade === gradeKey;
       });
-      const est = CALC.estimateFinalExam(inCourseTotal, entry, finalMax);
+      btn.hidden = Boolean(isTargetMode && entry && entry.exclusiveMax);
+      const est = isTargetMode
+        ? CALC.planTargetGrade(inCourseTotal, entry, finalMax)
+        : CALC.estimateFinalExam(inCourseTotal, entry, finalMax);
       const isSelected = gradeKey === state.selectedGrade;
       btn.classList.toggle('is-selected', isSelected);
-      btn.classList.toggle('is-unreachable', est && est.status === 'unreachable');
+      btn.classList.toggle('is-unreachable', Boolean(est && est.status === 'unreachable'));
       btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
     });
 
@@ -605,15 +927,93 @@
     });
 
     const selectedEntry = getSelectedGradeEntry();
+    const selectedTier = CALC.getGradeColorTier(selectedEntry);
+    els.estimatorResult.dataset.tier = selectedTier;
+    els.estimatorGradeMeta.textContent =
+      selectedEntry.grade + ' \u00b7 ' + selectedEntry.marksLabel + ' (' + selectedEntry.percentLabel + ')';
+
+    if (isTargetMode) {
+      const plan = CALC.planTargetGrade(inCourseTotal, selectedEntry, finalMax);
+      if (!plan) {
+        return;
+      }
+
+      els.estimatorResult.classList.toggle('is-unreachable', plan.status === 'unreachable');
+      els.estTermGrade.textContent = selectedEntry.minTotal + ' / ' + grandMax;
+      els.estTermInCourse.textContent = CALC.formatScore(inCourseTotal);
+      els.estTermOutputLabel.textContent = 'Min Final';
+
+      if (plan.status === 'unreachable') {
+        els.estimatorResultLabel.textContent = 'Target Grade Not Achievable';
+        els.estimatorRangeValue.textContent = 'Not Achievable';
+        els.estimatorRangeDenom.textContent = '(needs ' + CALC.formatScore(plan.requiredMark) + ' / ' + finalMax + ')';
+        els.estTermResult.textContent = CALC.formatScore(plan.requiredMark) + ' (> ' + finalMax + ')';
+        els.estimatorMessage.textContent =
+          'Not achievable with remaining marks \u2014 needs ' +
+          CALC.formatScore(plan.requiredMark) +
+          ' / ' +
+          finalMax +
+          ' (' +
+          CALC.formatScore(plan.shortfall) +
+          ' marks over the ' +
+          finalMax +
+          ' Final Exam maximum). Max possible total: ' +
+          CALC.formatScore(plan.maxPossibleTotal) +
+          ' / ' +
+          grandMax +
+          (maxAchievable.entry ? ' (' + maxAchievable.entry.grade + ').' : '.');
+        els.rangeMeterFill.style.left = '0%';
+        els.rangeMeterFill.style.width = '0%';
+      } else if (plan.status === 'secured') {
+        els.estimatorResultLabel.textContent = 'Target Grade Secured';
+        els.estimatorRangeValue.textContent = '0.00';
+        els.estimatorRangeDenom.textContent = '/ ' + finalMax + ' (Already secured!)';
+        els.estTermResult.textContent = '0.00 (Secured)';
+        els.estimatorMessage.textContent =
+          'Already secured! Your current In-course total (' +
+          CALC.formatScore(inCourseTotal) +
+          ' / ' +
+          COURSE_CONFIG.inCourseTotalMax +
+          ') already meets the ' +
+          selectedEntry.grade +
+          ' threshold (' +
+          selectedEntry.minTotal +
+          ' / ' +
+          grandMax +
+          ').';
+        els.rangeMeterFill.style.left = '0%';
+        els.rangeMeterFill.style.width = '0%';
+      } else {
+        els.estimatorResultLabel.textContent = 'Minimum Final Exam Mark Needed';
+        els.estimatorRangeValue.textContent = CALC.formatScore(plan.requiredMark);
+        els.estimatorRangeDenom.textContent = '/ ' + finalMax;
+        els.estTermResult.textContent = CALC.formatScore(plan.requiredMark) + ' / ' + finalMax;
+        els.estimatorMessage.textContent =
+          'With ' +
+          CALC.formatScore(inCourseTotal) +
+          ' / ' +
+          COURSE_CONFIG.inCourseTotalMax +
+          ' in-course, you need at least ' +
+          CALC.formatScore(plan.requiredMark) +
+          ' / ' +
+          finalMax +
+          ' (' +
+          CALC.formatScore(plan.percentOfFinal) +
+          '%) in the Final Exam to achieve ' +
+          selectedEntry.grade +
+          '.';
+        const pct = Math.max(2, Math.min(100, plan.percentOfFinal));
+        els.rangeMeterFill.style.left = '0%';
+        els.rangeMeterFill.style.width = pct.toFixed(2) + '%';
+      }
+      return;
+    }
+
     const estimate = CALC.estimateFinalExam(inCourseTotal, selectedEntry, finalMax);
     if (!estimate) {
       return;
     }
 
-    const selectedTier = CALC.getGradeColorTier(selectedEntry);
-    els.estimatorResult.dataset.tier = selectedTier;
-    els.estimatorGradeMeta.textContent =
-      selectedEntry.grade + ' \u00b7 ' + selectedEntry.marksLabel + ' (' + selectedEntry.percentLabel + ')';
     els.estimatorResult.classList.toggle('is-unreachable', estimate.status === 'unreachable');
 
     // Visual formula tiles (Grade Range - In-course = Est. Final)
@@ -785,7 +1185,7 @@
     showNotice(els.otherNotice, '');
     render();
     saveState();
-    flashActionStatus('All marks reset.');
+    flashActionStatus(t('marksReset'));
   }
 
   function fallbackCopyText(text) {
@@ -806,30 +1206,7 @@
     return ok;
   }
 
-  function handleCopySummary() {
-    const summary = getCurrentSummary();
-    const estimate = state.estimatorOpen
-      ? CALC.estimateFinalExam(summary.total, getSelectedGradeEntry(), COURSE_CONFIG.finalExamMax)
-      : null;
-    const text = CALC.formatSummaryText(summary, estimate, COURSE_CONFIG);
-
-    const onSuccess = function () {
-      els.copyBtn.classList.add('is-copied');
-      els.copyBtnLabel.textContent = 'Copied';
-      flashActionStatus('Summary copied to clipboard.');
-      if (copyTimer) {
-        window.clearTimeout(copyTimer);
-      }
-      copyTimer = window.setTimeout(function () {
-        els.copyBtn.classList.remove('is-copied');
-        els.copyBtnLabel.textContent = 'Copy Summary';
-      }, 2000);
-    };
-
-    const onFailure = function () {
-      flashActionStatus('Unable to copy automatically. Please copy manually.');
-    };
-
+  function copyTextWithFeedback(text, onSuccess, onFailure) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(onSuccess).catch(function () {
         if (fallbackCopyText(text)) {
@@ -843,6 +1220,333 @@
     } else {
       onFailure();
     }
+  }
+
+  function handleCopySummary() {
+    const summary = getCurrentSummary();
+    const estimate = state.estimatorOpen
+      ? CALC.estimateFinalExam(summary.total, getSelectedGradeEntry(), COURSE_CONFIG.finalExamMax)
+      : null;
+    const text = CALC.formatSummaryText(summary, estimate, COURSE_CONFIG);
+
+    const onSuccess = function () {
+      els.copyBtn.classList.add('is-copied');
+      els.copyBtnLabel.textContent = t('copied');
+      flashActionStatus(t('summaryCopied'));
+      if (copyTimer) {
+        window.clearTimeout(copyTimer);
+      }
+      copyTimer = window.setTimeout(function () {
+        els.copyBtn.classList.remove('is-copied');
+        els.copyBtnLabel.textContent = t('copySummary');
+      }, 2000);
+    };
+
+    const onFailure = function () {
+      flashActionStatus('Unable to copy automatically. Please copy manually.');
+    };
+
+    copyTextWithFeedback(text, onSuccess, onFailure);
+  }
+
+  function handleCopyShareLink() {
+    const courseName = els.courseNameInput ? els.courseNameInput.value.trim() : '';
+    const query = CALC.encodeShareParams({
+      cts: state.cts,
+      assignment: state.assignment,
+      performance: state.performance,
+      midTerm: state.midTerm,
+      selectedGrade: state.selectedGrade,
+      estimatorMode: state.estimatorMode,
+      courseName: courseName,
+    });
+
+    const baseUrl = window.location.origin + window.location.pathname;
+    const shareUrl = query ? baseUrl + '?' + query : baseUrl;
+
+    copyTextWithFeedback(
+      shareUrl,
+      function () {
+        flashActionStatus(t('shareLinkCopied'));
+      },
+      function () {
+        flashActionStatus('Unable to copy link automatically.');
+      }
+    );
+  }
+
+  function loadFromShareUrl() {
+    if (!window.location || !window.location.search) {
+      return false;
+    }
+    const decoded = CALC.decodeShareParams(window.location.search, COURSE_CONFIG, GRADING_SCALE);
+    if (!decoded) {
+      return false;
+    }
+
+    state.cts = decoded.cts;
+    state.assignment = decoded.assignment;
+    state.performance = decoded.performance;
+    state.midTerm = decoded.midTerm;
+    if (decoded.selectedGrade) {
+      state.selectedGrade = decoded.selectedGrade;
+    }
+    if (decoded.estimatorMode) {
+      state.estimatorMode = decoded.estimatorMode;
+    }
+    if (decoded.courseName && els.courseNameInput) {
+      els.courseNameInput.value = decoded.courseName;
+    }
+    saveState();
+    return true;
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function handleDownloadResultCard() {
+    const summary = getCurrentSummary();
+    const ct = summary.ct;
+    const selectedEntry = getSelectedGradeEntry();
+    const plan = CALC.planTargetGrade(summary.total, selectedEntry, COURSE_CONFIG.finalExamMax);
+    const passReq = CALC.computePassRequirement(summary.total, GRADING_SCALE, COURSE_CONFIG.finalExamMax);
+    const courseName = els.courseNameInput ? els.courseNameInput.value.trim() : '';
+
+    const scale = 2;
+    const width = 900;
+    const height = 1040;
+    const canvas = document.createElement('canvas');
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      flashActionStatus('Canvas export is not supported in this browser.');
+      return;
+    }
+
+    ctx.scale(scale, scale);
+
+    // Background
+    ctx.fillStyle = '#f4f7f6';
+    ctx.fillRect(0, 0, width, height);
+
+    // Main Card
+    drawRoundedRect(ctx, 32, 32, width - 64, height - 64, 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#dfe7e5';
+    ctx.stroke();
+
+    // Header Banner
+    ctx.save();
+    drawRoundedRect(ctx, 32, 32, width - 64, 156, 24);
+    ctx.clip();
+    const grad = ctx.createLinearGradient(32, 32, width - 32, 188);
+    grad.addColorStop(0, '#064e3b');
+    grad.addColorStop(1, '#0f766e');
+    ctx.fillStyle = grad;
+    ctx.fillRect(32, 32, width - 64, 156);
+    ctx.restore();
+
+    ctx.fillStyle = '#a7f3d0';
+    ctx.font = '600 18px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('MARK SHEET SUMMARY', 64, 78);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 30px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(courseName ? courseName + ' — BAUST In-course' : 'BAUST In-course Mark Calculation', 64, 120);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = '500 17px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('CT 45  ·  Assignment 15  ·  Performance 15  ·  Mid Term 45', 64, 154);
+
+    // Hero Total Box
+    drawRoundedRect(ctx, 64, 214, width - 128, 134, 18);
+    ctx.fillStyle = '#ecfdf5';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#6ee7b7';
+    ctx.stroke();
+
+    ctx.fillStyle = '#047857';
+    ctx.font = '700 16px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('TOTAL IN-COURSE MARK', 90, 248);
+
+    ctx.fillStyle = '#064e3b';
+    ctx.font = '800 54px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(CALC.formatScore(summary.total), 90, 314);
+
+    ctx.fillStyle = '#047857';
+    ctx.font = '600 24px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('/ ' + COURSE_CONFIG.inCourseTotalMax, 250, 312);
+
+    // Percentage Pill
+    drawRoundedRect(ctx, width - 254, 250, 160, 56, 28);
+    ctx.fillStyle = '#059669';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 24px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(CALC.formatScore(summary.percentage) + '%', width - 174, 286);
+    ctx.textAlign = 'left';
+
+    // CT Breakdown Section
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 20px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('Class Test (CT) Breakdown — Best 2 of 3', 64, 390);
+
+    let y = 412;
+    ct.entries.forEach(function (entry) {
+      drawRoundedRect(ctx, 64, y, width - 128, 62, 12);
+      const isCounted = ct.hasAnyEntered && entry.counted;
+      const isDropped = ct.hasAnyEntered && !entry.counted;
+      ctx.fillStyle = isCounted ? '#ecfdf5' : isDropped ? '#fff1f2' : '#f8fafc';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = isCounted ? '#10b981' : isDropped ? '#fda4af' : '#cbd5e1';
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 19px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(entry.label, 86, y + 38);
+
+      const fullLabel = entry.hasValidFullMarks ? CALC.formatCompact(entry.fullMarks) : '?';
+      const rawText = entry.isAbsent
+        ? 'Absent (0 / ' + fullLabel + ')'
+        : CALC.formatCompact(entry.obtained) + ' / ' + fullLabel;
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 18px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(rawText, 180, y + 38);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 18px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText('\u2192 ' + CALC.formatScore(entry.normalized) + ' / 15', 450, y + 38);
+
+      const statusLabel = entry.isAbsent
+        ? 'Absent'
+        : !ct.hasAnyEntered
+        ? 'Pending'
+        : entry.counted
+        ? 'Counted'
+        : 'Dropped';
+      drawRoundedRect(ctx, width - 196, y + 14, 110, 34, 17);
+      ctx.fillStyle = entry.isAbsent
+        ? '#f59e0b'
+        : !ct.hasAnyEntered
+        ? '#64748b'
+        : entry.counted
+        ? '#047857'
+        : '#be123c';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 15px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(statusLabel, width - 141, y + 36);
+      ctx.textAlign = 'left';
+
+      y += 74;
+    });
+
+    // Converted CT line
+    ctx.fillStyle = '#047857';
+    ctx.font = '700 18px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(
+      'Converted CT Total: ' + CALC.formatScore(ct.converted) + ' / ' + COURSE_CONFIG.ctConvertedMax,
+      64,
+      y + 18
+    );
+
+    // Other Marks 3-column grid
+    const boxY = y + 46;
+    const boxW = (width - 128 - 28) / 3;
+    const otherCards = [
+      { label: 'Assignment', val: CALC.formatScore(summary.assignment.value), max: COURSE_CONFIG.assignmentMax, bg: '#f0f9ff', border: '#7dd3fc', text: '#0369a1' },
+      { label: 'Class Performance', val: CALC.formatScore(summary.performance.value), max: COURSE_CONFIG.performanceMax, bg: '#fffbeb', border: '#fcd34d', text: '#b45309' },
+      { label: 'Mid Term', val: CALC.formatScore(summary.midTerm.value), max: COURSE_CONFIG.midTermMax, bg: '#f5f3ff', border: '#c4b5fd', text: '#6d28d9' },
+    ];
+
+    otherCards.forEach(function (card, idx) {
+      const bx = 64 + idx * (boxW + 14);
+      drawRoundedRect(ctx, bx, boxY, boxW, 108, 14);
+      ctx.fillStyle = card.bg;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = card.border;
+      ctx.stroke();
+
+      ctx.fillStyle = card.text;
+      ctx.font = '700 16px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(card.label, bx + 18, boxY + 34);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 32px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(card.val, bx + 18, boxY + 80);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 18px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText('/ ' + card.max, bx + 118, boxY + 80);
+    });
+
+    // Final Exam Target & Pass Box
+    const estY = boxY + 132;
+    drawRoundedRect(ctx, 64, estY, width - 128, 104, 14);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.stroke();
+
+    ctx.fillStyle = '#334155';
+    ctx.font = '700 16px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('FINAL EXAM PLANNER (OUT OF 180)', 86, estY + 32);
+
+    let targetLine = '';
+    if (plan) {
+      if (plan.status === 'secured') {
+        targetLine = 'Target ' + selectedEntry.grade + ': Already secured (0.00 / 180)';
+      } else if (plan.status === 'unreachable') {
+        targetLine = 'Target ' + selectedEntry.grade + ': Not achievable (needs ' + CALC.formatScore(plan.requiredMark) + ' / 180)';
+      } else {
+        targetLine = 'Target ' + selectedEntry.grade + ': Need ' + CALC.formatScore(plan.requiredMark) + ' / 180 (' + CALC.formatScore(plan.percentOfFinal) + '%)';
+      }
+    }
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 19px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(targetLine, 86, estY + 62);
+
+    const passLine = passReq.secured
+      ? 'Min to Pass (D = 120/300): Already secured!'
+      : 'Min to Pass (D = 120/300): ' + CALC.formatScore(passReq.requiredMark) + ' / 180';
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 16px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(passLine, 86, estY + 88);
+
+    // Footer
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 15px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('Generated by BAUST In-course Mark Calculation  ·  120 In-course + 180 Final = 300', 64, height - 56);
+
+    const slug = courseName
+      ? courseName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+      : 'baust';
+    const filename = (slug || 'baust') + '-incourse-result.png';
+
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    flashActionStatus(t('cardDownloaded'));
   }
 
   function bindEvents() {
@@ -1053,8 +1757,469 @@
       saveState();
     });
 
+    if (els.modeTargetBtn && els.modeRangeBtn) {
+      els.modeTargetBtn.addEventListener('click', function () {
+        if (state.estimatorMode !== 'target') {
+          state.estimatorMode = 'target';
+          render();
+          saveState();
+        }
+      });
+      els.modeRangeBtn.addEventListener('click', function () {
+        if (state.estimatorMode !== 'range') {
+          state.estimatorMode = 'range';
+          render();
+          saveState();
+        }
+      });
+    }
+
+    if (els.passStatPill) {
+      els.passStatPill.addEventListener('click', function () {
+        state.selectedGrade = 'D';
+        render();
+        saveState();
+      });
+    }
+
+    if (els.saveCourseShortcutBtn) {
+      els.saveCourseShortcutBtn.addEventListener('click', function () {
+        if (els.savedCoursesSection && els.savedCoursesSection.scrollIntoView) {
+          els.savedCoursesSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        if (els.courseNameInput) {
+          els.courseNameInput.focus();
+        }
+      });
+    }
+
+    if (els.courseCreditInput) {
+      els.courseCreditInput.addEventListener('keydown', preventInvalidKey);
+      els.courseCreditInput.addEventListener('input', function () {
+        const cleaned = sanitizeRawNumericText(els.courseCreditInput.value);
+        if (cleaned !== els.courseCreditInput.value) {
+          els.courseCreditInput.value = cleaned;
+        }
+      });
+    }
+
+    if (els.courseSaveForm) {
+      els.courseSaveForm.addEventListener('submit', handleCourseFormSubmit);
+    }
+
+    if (els.courseCancelEditBtn) {
+      els.courseCancelEditBtn.addEventListener('click', cancelEditingCourse);
+    }
+
+    if (els.langEnBtn && els.langBnBtn) {
+      els.langEnBtn.addEventListener('click', function () {
+        applyLanguage('en');
+        render();
+        renderSavedCourses();
+      });
+      els.langBnBtn.addEventListener('click', function () {
+        applyLanguage('bn');
+        render();
+        renderSavedCourses();
+      });
+    }
+
+    if (els.downloadCardBtn) {
+      els.downloadCardBtn.addEventListener('click', handleDownloadResultCard);
+    }
+
+    if (els.shareLinkBtn) {
+      els.shareLinkBtn.addEventListener('click', handleCopyShareLink);
+    }
+
     els.copyBtn.addEventListener('click', handleCopySummary);
     els.resetBtn.addEventListener('click', handleReset);
+  }
+
+  function loadSavedCourses() {
+    try {
+      const raw = localStorage.getItem(COURSES_STORAGE_KEY);
+      if (!raw) {
+        savedCourses = [];
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        savedCourses = [];
+        return;
+      }
+      savedCourses = parsed
+        .filter(function (item) {
+          return item && typeof item === 'object' && typeof item.id === 'string' && typeof item.name === 'string';
+        })
+        .map(function (item) {
+          const cts =
+            Array.isArray(item.cts) && item.cts.length === COURSE_CONFIG.ctCount
+              ? item.cts.map(function (ct) {
+                  const base = createDefaultCtItem();
+                  if (!ct || typeof ct !== 'object') {
+                    return base;
+                  }
+                  return {
+                    obtained: typeof ct.obtained === 'string' ? ct.obtained : '',
+                    fullPreset: isAllowedPreset(ct.fullPreset) ? ct.fullPreset : base.fullPreset,
+                    customFull: typeof ct.customFull === 'string' ? ct.customFull : '',
+                    isAbsent: Boolean(ct.isAbsent),
+                  };
+                })
+              : [createDefaultCtItem(), createDefaultCtItem(), createDefaultCtItem()];
+          const creditNum = Number(item.creditHours);
+          return {
+            id: item.id,
+            name: item.name.trim(),
+            creditHours: Number.isFinite(creditNum) && creditNum > 0 ? creditNum : null,
+            targetGrade:
+              typeof item.targetGrade === 'string' &&
+              GRADING_SCALE.some(function (g) {
+                return g.grade === item.targetGrade && !g.exclusiveMax;
+              })
+                ? item.targetGrade
+                : '',
+            cts: cts,
+            assignment: typeof item.assignment === 'string' ? item.assignment : '',
+            performance: typeof item.performance === 'string' ? item.performance : '',
+            midTerm: typeof item.midTerm === 'string' ? item.midTerm : '',
+            updatedAt: typeof item.updatedAt === 'number' ? item.updatedAt : Date.now(),
+          };
+        });
+    } catch (e) {
+      savedCourses = [];
+    }
+  }
+
+  function persistSavedCourses() {
+    try {
+      localStorage.setItem(COURSES_STORAGE_KEY, JSON.stringify(savedCourses));
+    } catch (e) {
+      // Ignore storage errors.
+    }
+  }
+
+  function cancelEditingCourse() {
+    editingCourseId = null;
+    if (els.courseNameInput) els.courseNameInput.value = '';
+    if (els.courseCreditInput) els.courseCreditInput.value = '';
+    if (els.courseGradeSelect) els.courseGradeSelect.value = '';
+    if (els.courseSaveBtnLabel) els.courseSaveBtnLabel.textContent = 'Save Course';
+    if (els.courseCancelEditBtn) els.courseCancelEditBtn.hidden = true;
+    showNotice(els.coursesNotice, '');
+    renderSavedCourses();
+  }
+
+  function handleCourseFormSubmit(event) {
+    event.preventDefault();
+    const name = els.courseNameInput ? els.courseNameInput.value.trim() : '';
+    if (!name) {
+      showNotice(els.coursesNotice, 'Please enter a Course Code or Name (e.g. CSE 3101).');
+      if (els.courseNameInput) els.courseNameInput.focus();
+      return;
+    }
+
+    const creditRaw = els.courseCreditInput ? els.courseCreditInput.value.trim() : '';
+    let creditHours = null;
+    if (creditRaw !== '') {
+      const parsedCredit = Number(creditRaw);
+      if (!Number.isFinite(parsedCredit) || parsedCredit <= 0 || parsedCredit > 20) {
+        showNotice(els.coursesNotice, 'Credit hour must be a positive number (up to 20).');
+        if (els.courseCreditInput) els.courseCreditInput.focus();
+        return;
+      }
+      creditHours = CALC.roundTo(parsedCredit, 2);
+    }
+
+    const targetGrade = els.courseGradeSelect ? els.courseGradeSelect.value : '';
+    const snapshotCts = state.cts.map(function (item) {
+      return {
+        obtained: item.obtained,
+        fullPreset: item.fullPreset,
+        customFull: item.customFull,
+        isAbsent: item.isAbsent,
+      };
+    });
+
+    if (editingCourseId) {
+      const idx = savedCourses.findIndex(function (c) {
+        return c.id === editingCourseId;
+      });
+      if (idx !== -1) {
+        savedCourses[idx] = {
+          id: editingCourseId,
+          name: name,
+          creditHours: creditHours,
+          targetGrade: targetGrade,
+          cts: snapshotCts,
+          assignment: state.assignment,
+          performance: state.performance,
+          midTerm: state.midTerm,
+          updatedAt: Date.now(),
+        };
+        persistSavedCourses();
+        cancelEditingCourse();
+        flashActionStatus('Updated "' + name + '".');
+        return;
+      }
+    }
+
+    const newCourse = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: name,
+      creditHours: creditHours,
+      targetGrade: targetGrade,
+      cts: snapshotCts,
+      assignment: state.assignment,
+      performance: state.performance,
+      midTerm: state.midTerm,
+      updatedAt: Date.now(),
+    };
+
+    savedCourses.unshift(newCourse);
+    persistSavedCourses();
+    if (els.courseNameInput) els.courseNameInput.value = '';
+    if (els.courseCreditInput) els.courseCreditInput.value = '';
+    if (els.courseGradeSelect) els.courseGradeSelect.value = '';
+    showNotice(els.coursesNotice, '');
+    renderSavedCourses();
+    flashActionStatus('Saved "' + name + '".');
+  }
+
+  function loadCourseIntoCalculator(course) {
+    state.cts = course.cts.map(function (item) {
+      return {
+        obtained: item.obtained,
+        fullPreset: item.fullPreset,
+        customFull: item.customFull,
+        isAbsent: item.isAbsent,
+      };
+    });
+    state.assignment = course.assignment;
+    state.performance = course.performance;
+    state.midTerm = course.midTerm;
+    if (course.targetGrade) {
+      state.selectedGrade = course.targetGrade;
+    }
+
+    syncInputsFromState();
+    showNotice(els.ctNotice, '');
+    showNotice(els.otherNotice, '');
+    render();
+    saveState();
+    flashActionStatus('Loaded "' + course.name + '".');
+  }
+
+  function startEditingCourse(course) {
+    editingCourseId = course.id;
+    loadCourseIntoCalculator(course);
+    if (els.courseNameInput) {
+      els.courseNameInput.value = course.name;
+      els.courseNameInput.focus();
+    }
+    if (els.courseCreditInput) {
+      els.courseCreditInput.value = course.creditHours !== null ? CALC.formatCompact(course.creditHours) : '';
+    }
+    if (els.courseGradeSelect) {
+      els.courseGradeSelect.value = course.targetGrade || '';
+    }
+    if (els.courseSaveBtnLabel) {
+      els.courseSaveBtnLabel.textContent = 'Update Course';
+    }
+    if (els.courseCancelEditBtn) {
+      els.courseCancelEditBtn.hidden = false;
+    }
+    showNotice(els.coursesNotice, 'Editing "' + course.name + '". Adjust marks or details, then click Update Course.');
+    renderSavedCourses();
+  }
+
+  function deleteSavedCourse(courseId) {
+    const target = savedCourses.find(function (c) {
+      return c.id === courseId;
+    });
+    savedCourses = savedCourses.filter(function (c) {
+      return c.id !== courseId;
+    });
+    if (editingCourseId === courseId) {
+      cancelEditingCourse();
+    }
+    persistSavedCourses();
+    renderSavedCourses();
+    if (target) {
+      flashActionStatus('Deleted "' + target.name + '".');
+    }
+  }
+
+  function renderSavedCourses() {
+    if (!els.savedCoursesList || !els.savedCoursesEmpty) {
+      return;
+    }
+
+    const semSummary = CALC.computeSemesterSummary(savedCourses, GRADING_SCALE);
+    if (els.semTotalCourses) {
+      els.semTotalCourses.textContent = String(semSummary.totalCourses);
+    }
+    if (els.semTotalCredits) {
+      els.semTotalCredits.textContent = CALC.formatScore(semSummary.totalCredits, 1);
+    }
+    if (els.semExpectedSgpa && els.semSgpaPill) {
+      const hasSgpa = semSummary.expectedSgpa !== null;
+      els.semExpectedSgpa.textContent = hasSgpa ? CALC.formatScore(semSummary.expectedSgpa, 2) : '\u2014';
+      els.semSgpaPill.classList.toggle('has-sgpa', hasSgpa);
+    }
+
+    if (savedCourses.length === 0) {
+      els.savedCoursesEmpty.hidden = false;
+      els.savedCoursesList.hidden = true;
+      els.savedCoursesList.innerHTML = '';
+      return;
+    }
+
+    els.savedCoursesEmpty.hidden = true;
+    els.savedCoursesList.hidden = false;
+
+    const frag = document.createDocumentFragment();
+
+    savedCourses.forEach(function (course) {
+      const summary = CALC.computeInCourseSummary(
+        {
+          ctItems: course.cts.map(function (ct) {
+            return {
+              obtained: ct.obtained,
+              fullMarks: getCtFullMarksRaw(ct),
+              isAbsent: ct.isAbsent,
+            };
+          }),
+          assignment: course.assignment,
+          performance: course.performance,
+          midTerm: course.midTerm,
+        },
+        COURSE_CONFIG
+      );
+
+      const li = document.createElement('li');
+      li.className = 'saved-course-item' + (editingCourseId === course.id ? ' is-editing' : '');
+
+      const main = document.createElement('div');
+      main.className = 'saved-course-main';
+
+      const titleRow = document.createElement('div');
+      titleRow.className = 'saved-course-title-row';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'saved-course-name';
+      nameEl.textContent = course.name;
+      titleRow.appendChild(nameEl);
+
+      if (course.creditHours !== null) {
+        const creditBadge = document.createElement('span');
+        creditBadge.className = 'saved-course-badge';
+        creditBadge.textContent = CALC.formatCompact(course.creditHours) + ' Cr';
+        titleRow.appendChild(creditBadge);
+      }
+
+      let gradeEntry = null;
+      if (course.targetGrade) {
+        gradeEntry = GRADING_SCALE.find(function (g) {
+          return g.grade === course.targetGrade;
+        });
+        if (gradeEntry) {
+          const gradeBadge = document.createElement('span');
+          gradeBadge.className = 'saved-course-badge saved-course-grade-badge';
+          gradeBadge.dataset.tier = CALC.getGradeColorTier(gradeEntry);
+          gradeBadge.textContent = 'Target: ' + gradeEntry.grade;
+          titleRow.appendChild(gradeBadge);
+        }
+      }
+
+      main.appendChild(titleRow);
+
+      const scoresRow = document.createElement('div');
+      scoresRow.className = 'saved-course-scores';
+
+      const totalEl = document.createElement('span');
+      totalEl.className = 'saved-course-total';
+      totalEl.textContent =
+        CALC.formatScore(summary.total) +
+        ' / ' +
+        COURSE_CONFIG.inCourseTotalMax +
+        ' (' +
+        CALC.formatScore(summary.percentage) +
+        '%)';
+      scoresRow.appendChild(totalEl);
+
+      const breakdownEl = document.createElement('span');
+      breakdownEl.className = 'saved-course-breakdown';
+      breakdownEl.textContent =
+        'CT ' +
+        CALC.formatScore(summary.ct.converted) +
+        ' \u00b7 Asg ' +
+        CALC.formatScore(summary.assignment.value) +
+        ' \u00b7 Perf ' +
+        CALC.formatScore(summary.performance.value) +
+        ' \u00b7 Mid ' +
+        CALC.formatScore(summary.midTerm.value);
+      scoresRow.appendChild(breakdownEl);
+
+      if (gradeEntry) {
+        const plan = CALC.planTargetGrade(summary.total, gradeEntry, COURSE_CONFIG.finalExamMax);
+        if (plan) {
+          const targetNote = document.createElement('span');
+          targetNote.className = 'saved-course-target-note';
+          targetNote.dataset.tier = plan.status === 'unreachable' ? 'rose' : CALC.getGradeColorTier(gradeEntry);
+          if (plan.status === 'secured') {
+            targetNote.textContent = gradeEntry.grade + ': Secured!';
+          } else if (plan.status === 'unreachable') {
+            targetNote.textContent = gradeEntry.grade + ': Not achievable';
+          } else {
+            targetNote.textContent =
+              'Need ' + CALC.formatScore(plan.requiredMark) + ' / ' + COURSE_CONFIG.finalExamMax + ' for ' + gradeEntry.grade;
+          }
+          scoresRow.appendChild(targetNote);
+        }
+      }
+
+      main.appendChild(scoresRow);
+      li.appendChild(main);
+
+      const actions = document.createElement('div');
+      actions.className = 'saved-course-actions';
+
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'btn-xs btn-xs-load';
+      loadBtn.textContent = t('load');
+      loadBtn.addEventListener('click', function () {
+        loadCourseIntoCalculator(course);
+      });
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-xs';
+      editBtn.textContent = t('edit');
+      editBtn.addEventListener('click', function () {
+        startEditingCourse(course);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-xs btn-xs-delete';
+      delBtn.textContent = t('del');
+      delBtn.addEventListener('click', function () {
+        deleteSavedCourse(course.id);
+      });
+
+      actions.appendChild(loadBtn);
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      li.appendChild(actions);
+
+      frag.appendChild(li);
+    });
+
+    els.savedCoursesList.innerHTML = '';
+    els.savedCoursesList.appendChild(frag);
   }
 
   function registerServiceWorker() {
@@ -1104,10 +2269,17 @@
   function init() {
     applyTheme(document.documentElement.getAttribute('data-theme'));
     loadSavedState();
+    const loadedFromUrl = loadFromShareUrl();
+    loadSavedCourses();
     buildGradeControls();
+    loadSavedLanguage();
     syncInputsFromState();
     bindEvents();
     render();
+    renderSavedCourses();
+    if (loadedFromUrl) {
+      flashActionStatus(t('loadedShared'));
+    }
     registerServiceWorker();
     setupInstallPrompt();
   }

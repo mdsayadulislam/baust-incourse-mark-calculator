@@ -267,6 +267,45 @@ code {
   flex-shrink: 0;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 3px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  gap: 2px;
+}
+
+.lang-btn {
+  height: 34px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lang-btn:hover {
+  color: var(--text);
+}
+
+.lang-btn.is-active {
+  background: var(--accent-ct-soft);
+  color: var(--accent-ct-text);
+}
+
+.lang-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-ct-ring);
+}
+
 .install-btn {
   display: inline-flex;
   align-items: center;
@@ -328,7 +367,7 @@ code {
   display: none;
 }
 
-/* Main grid: mobile shows CT -> Other -> Hero Summary -> Estimator */
+/* Main grid: mobile shows CT -> Other -> Hero Summary -> Estimator -> Saved Courses */
 .main-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -336,7 +375,8 @@ code {
     "ct"
     "other"
     "summary"
-    "estimator";
+    "estimator"
+    "courses";
   gap: 20px;
   align-items: start;
 }
@@ -1116,8 +1156,12 @@ code {
 .hero-actions {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+#copy-btn {
+  grid-column: 1 / -1;
 }
 
 .btn {
@@ -1701,11 +1745,12 @@ code {
 @media (min-width: 900px) {
   .main-layout {
     grid-template-columns: minmax(0, 1fr) 356px;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto auto;
     grid-template-areas:
       "ct        summary"
       "other     summary"
-      "estimator summary";
+      "estimator summary"
+      "courses   courses";
     gap: 20px 24px;
   }
 
@@ -1780,7 +1825,9 @@ code {
 
   .icon-btn,
   .hero-actions,
-  .scale-details {
+  .scale-details,
+  .course-save-form,
+  .saved-course-actions {
     display: none !important;
   }
 
@@ -1802,6 +1849,368 @@ code {
       "ct"
       "other"
       "summary"
-      "estimator";
+      "estimator"
+      "courses";
+  }
+}
+
+/* Target Grade Reverse Planner Controls */
+.estimator-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.mode-switch-btn {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mode-switch-btn:hover {
+  color: var(--text);
+}
+
+.mode-switch-btn.is-active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.mode-switch-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-ct-ring);
+}
+
+.pass-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--tier-rose-border);
+  background: var(--tier-rose-soft);
+  color: var(--tier-rose-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pass-stat-pill.is-secured {
+  border-color: var(--tier-emerald-border);
+  background: var(--tier-emerald-soft);
+  color: var(--tier-emerald-text);
+}
+
+.pass-stat-pill:hover {
+  transform: translateY(-1px);
+}
+
+.pass-stat-pill:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ct-ring);
+}
+
+.pass-pill-value {
+  font-weight: 750;
+}
+
+/* Multi-Course Saver & Semester Dashboard */
+.card-courses {
+  grid-area: courses;
+  border-top: 3px solid var(--accent-assignment);
+}
+
+.courses-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.semester-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sem-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sem-stat-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sem-stat-val {
+  color: var(--text);
+  font-weight: 750;
+}
+
+.sem-stat-sgpa.has-sgpa {
+  background: var(--accent-ct-soft);
+  border-color: var(--accent-ct-border);
+}
+
+.sem-stat-sgpa.has-sgpa .sem-stat-label,
+.sem-stat-sgpa.has-sgpa .sem-stat-val {
+  color: var(--accent-ct-text);
+}
+
+.course-save-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.course-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.text-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 550;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: var(--accent-assignment);
+  box-shadow: 0 0 0 3px var(--accent-assignment-ring);
+}
+
+.course-save-form .num-input,
+.course-save-form .select-input {
+  height: 40px;
+}
+
+.course-form-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.btn-primary-solid {
+  height: 40px;
+  background: var(--accent-ct);
+  color: #ffffff;
+  border-color: var(--accent-ct);
+  flex: 1;
+}
+
+.btn-primary-solid:hover {
+  background: var(--accent-ct-text);
+}
+
+.btn-primary-solid:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ct-ring);
+}
+
+.btn-secondary-outline {
+  height: 40px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary-outline:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.saved-courses-empty {
+  padding: 20px 16px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+}
+
+.saved-courses-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.saved-course-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent-assignment);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.saved-course-item.is-editing {
+  border-color: var(--accent-ct);
+  background: var(--accent-ct-soft);
+}
+
+.saved-course-main {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.saved-course-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.saved-course-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.saved-course-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.saved-course-grade-badge {
+  background: var(--grade-soft);
+  border-color: var(--grade-border);
+  color: var(--grade-text);
+}
+
+.saved-course-scores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.saved-course-total {
+  font-weight: 750;
+  color: var(--text);
+}
+
+.saved-course-breakdown {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.saved-course-target-note {
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--grade-text, var(--text-secondary));
+}
+
+.saved-course-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-xs {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 0.76rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-xs:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.btn-xs-load {
+  background: var(--accent-ct-soft);
+  border-color: var(--accent-ct-border);
+  color: var(--accent-ct-text);
+}
+
+.btn-xs-load:hover {
+  background: var(--accent-ct);
+  color: #ffffff;
+}
+
+.btn-xs-delete:hover {
+  background: var(--dropped-bg);
+  border-color: var(--dropped-border);
+  color: var(--dropped-text);
+}
+
+@media (min-width: 720px) {
+  .course-save-form {
+    grid-template-columns: minmax(180px, 1.5fr) minmax(110px, 0.8fr) minmax(130px, 0.9fr) auto;
+    align-items: end;
   }
 }

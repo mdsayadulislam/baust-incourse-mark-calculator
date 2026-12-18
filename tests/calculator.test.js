@@ -304,3 +304,88 @@ test('getScoreTier and getGradeColorTier map exact bands and colors', () => {
   assert.equal(CALC.getGradeColorTier('D'), 'rose');
   assert.equal(CALC.getGradeColorTier('F'), 'rose');
 });
+
+test('planTargetGrade computes achievable, secured, and unreachable target grades', () => {
+  const aPlus = GRADING_SCALE.find((g) => g.grade === 'A+');
+  const dGrade = GRADING_SCALE.find((g) => g.grade === 'D');
+
+  const achievable = CALC.planTargetGrade(90, aPlus, 180);
+  assert.equal(achievable.status, 'achievable');
+  assert.equal(achievable.requiredMark, 150);
+  assert.equal(CALC.formatScore(achievable.percentOfFinal), '83.33');
+
+  const secured = CALC.planTargetGrade(120, dGrade, 180);
+  assert.equal(secured.status, 'secured');
+  assert.equal(secured.requiredMark, 0);
+  assert.equal(secured.percentOfFinal, 0);
+
+  const unreachable = CALC.planTargetGrade(50, aPlus, 180);
+  assert.equal(unreachable.status, 'unreachable');
+  assert.equal(unreachable.requiredMark, 190);
+  assert.equal(unreachable.shortfall, 10);
+  assert.equal(unreachable.maxPossibleTotal, 230);
+});
+
+test('computePassRequirement returns minimum final mark to pass (D = 120/300)', () => {
+  const partial = CALC.computePassRequirement(85.5, GRADING_SCALE, 180);
+  assert.equal(partial.grade, 'D');
+  assert.equal(partial.minTotal, 120);
+  assert.equal(partial.requiredMark, 34.5);
+  assert.equal(partial.secured, false);
+  assert.equal(partial.unreachable, false);
+
+  const secured = CALC.computePassRequirement(120, GRADING_SCALE, 180);
+  assert.equal(secured.requiredMark, 0);
+  assert.equal(secured.secured, true);
+
+  const zeroInCourse = CALC.computePassRequirement(0, GRADING_SCALE, 180);
+  assert.equal(zeroInCourse.requiredMark, 120);
+  assert.equal(zeroInCourse.secured, false);
+});
+
+test('computeSemesterSummary calculates course count, credits, and weighted Expected SGPA', () => {
+  const summary = CALC.computeSemesterSummary(
+    [
+      { creditHours: 3.0, targetGrade: 'A+' }, // 3 * 4.00 = 12.00
+      { creditHours: 3.0, targetGrade: 'A' },  // 3 * 3.75 = 11.25
+      { creditHours: 1.5, targetGrade: 'B+' }, // 1.5 * 3.25 = 4.875
+      { creditHours: null, targetGrade: 'A' }, // ignored for SGPA (no credit)
+      { creditHours: 3.0, targetGrade: '' },   // counts toward totalCredits, not SGPA
+    ],
+    GRADING_SCALE
+  );
+
+  assert.equal(summary.totalCourses, 5);
+  assert.equal(summary.totalCredits, 10.5);
+  assert.equal(summary.gradedCredits, 7.5);
+  assert.equal(summary.gradedCount, 3);
+  assert.equal(summary.expectedSgpa, 3.75);
+
+  const empty = CALC.computeSemesterSummary([], GRADING_SCALE);
+  assert.equal(empty.totalCourses, 0);
+  assert.equal(empty.totalCredits, 0);
+  assert.equal(empty.expectedSgpa, null);
+});
+
+test('encodeShareParams and decodeShareParams round-trip full calculator state', () => {
+  const payload = {
+    cts: [
+      { obtained: '12', fullPreset: '15', customFull: '', isAbsent: false },
+      { obtained: '18', fullPreset: 'custom', customFull: '25', isAbsent: false },
+      { obtained: '', fullPreset: '20', customFull: '', isAbsent: true },
+    ],
+    assignment: '14',
+    performance: '13.5',
+    midTerm: '40',
+    selectedGrade: 'A',
+    estimatorMode: 'target',
+    courseName: 'CSE 3101',
+  };
+
+  const query = CALC.encodeShareParams(payload);
+  const decoded = CALC.decodeShareParams('?' + query, COURSE_CONFIG, GRADING_SCALE);
+
+  assert.deepEqual(decoded, payload);
+  assert.equal(CALC.decodeShareParams('', COURSE_CONFIG, GRADING_SCALE), null);
+  assert.equal(CALC.decodeShareParams('?foo=bar', COURSE_CONFIG, GRADING_SCALE), null);
+});
