@@ -260,6 +260,38 @@ code {
   color: var(--text-muted);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--accent-ct-border);
+  background: var(--accent-ct-soft);
+  color: var(--accent-ct-text);
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.install-btn:hover {
+  background: var(--surface-subtle);
+}
+
+.install-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ct-ring);
+}
+
 .icon-btn {
   display: inline-flex;
   align-items: center;

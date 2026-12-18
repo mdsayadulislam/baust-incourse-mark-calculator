@@ -2,7 +2,7 @@
  * Minimal offline-first Service Worker for BAUST In-course Mark Calculation.
  */
 
-const CACHE_NAME = 'baust-incourse-v6';
+const CACHE_NAME = 'baust-incourse-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -78,11 +78,14 @@ self.addEventListener('fetch', function (event) {
             caches.open(CACHE_NAME).then(function (cache) {
               cache.put(request, copy);
             });
+            return response;
           }
-          return response;
+          return caches.match(request, { ignoreSearch: true }).then(function (cached) {
+            return cached || response;
+          });
         })
         .catch(function () {
-          return caches.match(request).then(function (cached) {
+          return caches.match(request, { ignoreSearch: true }).then(function (cached) {
             return cached || caches.match('./index.html');
           });
         })

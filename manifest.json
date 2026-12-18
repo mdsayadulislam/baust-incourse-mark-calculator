@@ -1,9 +1,10 @@
 {
+  "id": "/",
   "name": "BAUST In-course Mark Calculation",
   "short_name": "BAUST Marks",
-  "description": "Calculate BAUST in-course marks out of 120 (best 2 of 3 CTs converted to 45, assignment, class performance, and mid term) and estimate final exam marks.",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Calculate BAUST in-course marks out of 120 (individual CT full marks normalized to 15, Absent toggle, best 2 converted to 45, assignment, performance, mid term) and estimate final exam marks.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#F4F7F6",
@@ -19,13 +20,25 @@
       "src": "icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -32,9 +32,11 @@
 
   let statusTimer = null;
   let copyTimer = null;
+  let deferredInstallPrompt = null;
 
   const els = {
     metaThemeColor: document.getElementById('meta-theme-color'),
+    installBtn: document.getElementById('install-btn'),
     themeToggle: document.getElementById('theme-toggle'),
     ctRows: [
       document.getElementById('ct-row-0'),
@@ -1065,6 +1067,40 @@
     }
   }
 
+  function setupInstallPrompt() {
+    if (!els.installBtn) {
+      return;
+    }
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      els.installBtn.hidden = false;
+    });
+
+    els.installBtn.addEventListener('click', function () {
+      if (!deferredInstallPrompt) {
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice
+        .then(function () {
+          deferredInstallPrompt = null;
+          els.installBtn.hidden = true;
+        })
+        .catch(function () {
+          deferredInstallPrompt = null;
+          els.installBtn.hidden = true;
+        });
+    });
+
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      els.installBtn.hidden = true;
+      flashActionStatus('App installed.');
+    });
+  }
+
   function init() {
     applyTheme(document.documentElement.getAttribute('data-theme'));
     loadSavedState();
@@ -1073,6 +1109,7 @@
     bindEvents();
     render();
     registerServiceWorker();
+    setupInstallPrompt();
   }
 
   init();
