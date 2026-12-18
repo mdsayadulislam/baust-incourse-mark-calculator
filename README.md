@@ -1,5 +1,7 @@
 # BAUST In-course Mark Calculation
 
+**Live App:** https://calc.sayadulislam.me
+
 A clean, mobile-responsive, offline-ready web calculator for computing **BAUST in-course marks out of 120** and estimating required **Final Exam marks out of 180** (300 total) under the BAUST / UGC grading scale.
 
 Built with zero-dependency HTML, CSS, and JavaScript — no build step required.
@@ -7,10 +9,10 @@ Built with zero-dependency HTML, CSS, and JavaScript — no build step required.
 ## Features
 
 - **Class Test (CT) Conversion (Out of 45)**
-  - Choose CT full marks: `15` (default), `20`, or `Custom`.
-  - Automatically keeps the highest 2 of 3 CT scores and drops the lowest 1 (earlier CTs win ties).
-  - Formula: `Converted CT = (Sum of best 2 / (2 × CT Full Marks)) × 45`.
-  - Highlights the 2 counted CTs in emerald (**Counted**) and the dropped CT in muted rose (**Dropped**).
+  - Individual **Obtained**, **Out of** (`10`, `15`, `20`, or `Custom`), and **Absent** toggle for each CT (`CT-1`, `CT-2`, `CT-3`).
+  - Step 1: Normalizes each CT to 15 (`isAbsent ? 0 : (obtained / fullMark) × 15`) and displays `→ X.XX / 15` beside it.
+  - Step 2: Picks the highest 2 normalized scores, drops the lowest 1 (present beats absent on ties, then earlier CT), and computes `(best1 + best2) × 1.5`.
+  - Highlights counted CTs in emerald (**Counted**), dropped CTs in rose (**Dropped**), and absent CTs with an amber **Absent** pill badge.
 - **Other In-course Marks (Out of 75)**
   - Individual color-coded cards for **Assignment** (`/ 15`), **Class Performance** (`/ 15`), and **Mid Term** (`/ 45`).
   - Supports decimals and treats empty fields as `0`.
@@ -56,8 +58,10 @@ node --test tests/calculator.test.js
 
 ## Deployment (Vercel)
 
-This project is a static site and deploys to Vercel with zero configuration:
+Live production URL: **https://calc.sayadulislam.me**
 
-1. Import the GitHub repository in Vercel.
+This project is a static site deployed via GitHub integration on Vercel with zero configuration:
+
+1. Import `mdsayadulislam/baust-incourse-mark-calculator` in Vercel.
 2. Leave **Framework Preset** as `Other`, **Build Command** empty, and **Output Directory** as `./` (root).
-3. Deploy — HTTPS is enabled automatically for PWA installation and clipboard access.
+3. Push to `main` to trigger automatic HTTPS deployments to `https://calc.sayadulislam.me`.

@@ -79,49 +79,88 @@
   }
 
   /**
-   * Selects the best 2 CT scores out of 3 and drops the lowest 1.
-   * Tie-breaker: earlier CTs (lower index) remain counted when scores tie.
+   * Normalizes each CT individually to ctNormalizeTo (15), selects the best 2
+   * normalized scores out of 3, drops the lowest 1, and converts to 45 via:
+   *   Final CT Mark = (best1 + best2) * 1.5
+   *
+   * Each item in ctItems: { obtained, fullMarks, isAbsent }
+   * Tie-breaker: higher normalized score wins; on ties, non-absent wins over
+   * absent, then earlier CT index wins.
    */
-  function computeCtMarks(rawScores, ctFullMarks, config) {
+  function computeCtMarks(ctItems, config) {
     const convertedMax = (config && config.ctConvertedMax) || 45;
     const ctCount = (config && config.ctCount) || 3;
     const bestCount = (config && config.ctBestCount) || 2;
-    const hasValidFullMarks = typeof ctFullMarks === 'number' && Number.isFinite(ctFullMarks) && ctFullMarks > 0;
+    const normalizeTo = (config && config.ctNormalizeTo) || 15;
+    const maxCustomFull = (config && config.maxCustomCtFullMarks) || 500;
+    const multiplier = convertedMax / (bestCount * normalizeTo);
 
     const entries = [];
     let hasAnyEntered = false;
     let exceedsCount = 0;
+    let invalidFullMarksCount = 0;
 
     for (let i = 0; i < ctCount; i += 1) {
-      const raw = rawScores && rawScores[i] != null ? rawScores[i] : '';
-      const parsed = parseMark(raw, hasValidFullMarks ? ctFullMarks : undefined);
-      if (!parsed.isEmpty) {
+      const item = (ctItems && ctItems[i]) || {};
+      const isAbsent = Boolean(item.isAbsent);
+      const fullParsed = parseCtFullMarks(item.fullMarks, maxCustomFull);
+      const hasValidFullMarks = fullParsed.valid;
+      const fullMarksValue = hasValidFullMarks ? fullParsed.value : null;
+
+      if (!isAbsent && !hasValidFullMarks) {
+        invalidFullMarksCount += 1;
+      }
+
+      const obtainedParsed = isAbsent
+        ? { value: 0, isEmpty: true, clamped: false, reason: null, rawNumber: null }
+        : parseMark(item.obtained, hasValidFullMarks ? fullMarksValue : undefined);
+
+      if (isAbsent || !obtainedParsed.isEmpty) {
         hasAnyEntered = true;
       }
-      if (hasValidFullMarks && parsed.reason === 'max') {
+
+      const exceedsMax = !isAbsent && hasValidFullMarks && obtainedParsed.reason === 'max';
+      if (exceedsMax) {
         exceedsCount += 1;
       }
+
+      const obtainedValue = isAbsent ? 0 : Math.max(0, obtainedParsed.value);
+      const normalized =
+        !isAbsent && hasValidFullMarks && fullMarksValue > 0
+          ? Math.min(normalizeTo, Math.max(0, (obtainedValue / fullMarksValue) * normalizeTo))
+          : 0;
+
       entries.push({
         index: i,
         label: 'CT-' + (i + 1),
-        value: hasValidFullMarks ? parsed.value : Math.max(0, parsed.value),
-        isEmpty: parsed.isEmpty,
-        exceedsMax: hasValidFullMarks && parsed.reason === 'max',
+        isAbsent: isAbsent,
+        obtained: obtainedValue,
+        isEmpty: obtainedParsed.isEmpty,
+        fullMarks: fullMarksValue,
+        hasValidFullMarks: hasValidFullMarks,
+        exceedsMax: exceedsMax,
+        normalized: normalized,
+        normalizeTo: normalizeTo,
         counted: false,
         dropped: false,
       });
     }
 
     const ranked = entries.slice().sort(function (a, b) {
-      if (b.value !== a.value) {
-        return b.value - a.value;
+      if (b.normalized !== a.normalized) {
+        return b.normalized - a.normalized;
+      }
+      if (a.isAbsent !== b.isAbsent) {
+        return a.isAbsent ? 1 : -1;
       }
       return a.index - b.index;
     });
 
-    const countedIndices = new Set(ranked.slice(0, bestCount).map(function (item) {
-      return item.index;
-    }));
+    const countedIndices = new Set(
+      ranked.slice(0, bestCount).map(function (item) {
+        return item.index;
+      })
+    );
 
     let bestSum = 0;
     const countedItems = [];
@@ -130,7 +169,7 @@
     entries.forEach(function (entry) {
       if (countedIndices.has(entry.index)) {
         entry.counted = true;
-        bestSum += entry.value;
+        bestSum += entry.normalized;
         countedItems.push(entry);
       } else {
         entry.dropped = true;
@@ -138,22 +177,20 @@
       }
     });
 
-    const denominator = hasValidFullMarks ? bestCount * ctFullMarks : 0;
-    const rawConverted = denominator > 0 ? (bestSum / denominator) * convertedMax : 0;
-    const converted = Math.min(convertedMax, Math.max(0, rawConverted));
+    const converted = Math.min(convertedMax, Math.max(0, bestSum * multiplier));
 
     return {
       entries: entries,
       counted: countedItems,
       dropped: droppedItem,
       bestSum: bestSum,
-      denominator: denominator,
+      multiplier: multiplier,
+      normalizeTo: normalizeTo,
       converted: converted,
       convertedMax: convertedMax,
-      ctFullMarks: hasValidFullMarks ? ctFullMarks : null,
-      hasValidFullMarks: hasValidFullMarks,
       hasAnyEntered: hasAnyEntered,
       exceedsCount: exceedsCount,
+      invalidFullMarksCount: invalidFullMarksCount,
     };
   }
 
@@ -161,8 +198,7 @@
    * Computes the full In-course summary (out of 120).
    */
   function computeInCourseSummary(input, config) {
-    const ctFull = parseCtFullMarks(input.ctFullMarks, config.maxCustomCtFullMarks);
-    const ct = computeCtMarks(input.ctScores, ctFull.valid ? ctFull.value : null, config);
+    const ct = computeCtMarks(input.ctItems, config);
     const assignment = parseMark(input.assignment, config.assignmentMax);
     const performance = parseMark(input.performance, config.performanceMax);
     const midTerm = parseMark(input.midTerm, config.midTermMax);
@@ -174,8 +210,6 @@
       ct.hasAnyEntered || !assignment.isEmpty || !performance.isEmpty || !midTerm.isEmpty;
 
     return {
-      ctFullMarksValid: ctFull.valid,
-      ctFullMarks: ctFull.valid ? ctFull.value : null,
       ct: ct,
       assignment: assignment,
       performance: performance,
@@ -306,39 +340,76 @@
    * Formats a clean plain-text summary suitable for clipboard sharing.
    */
   function formatSummaryText(summary, estimate, config) {
-    const ctFullLabel = summary.ct.hasValidFullMarks
-      ? formatCompact(summary.ct.ctFullMarks)
-      : 'Invalid';
+    const ct = summary.ct;
+    const normMax = ct.normalizeTo || config.ctNormalizeTo || 15;
+    const ctLines = ct.entries.map(function (item) {
+      const status = ct.hasAnyEntered
+        ? item.counted
+          ? 'Counted'
+          : 'Dropped'
+        : 'Pending';
+      const fullLabel = item.hasValidFullMarks ? formatCompact(item.fullMarks) : '?';
+      if (item.isAbsent) {
+        return (
+          item.label +
+          ': Absent (0 / ' +
+          fullLabel +
+          ') -> 0.00 / ' +
+          normMax +
+          ' (' +
+          status +
+          ')'
+        );
+      }
+      return (
+        item.label +
+        ': ' +
+        formatCompact(item.obtained) +
+        ' / ' +
+        fullLabel +
+        ' -> ' +
+        formatScore(item.normalized) +
+        ' / ' +
+        normMax +
+        ' (' +
+        status +
+        ')'
+      );
+    });
 
-    const ctLine = summary.ct.entries
-      .map(function (item) {
-        const tag = summary.ct.hasAnyEntered
-          ? item.counted
-            ? 'Counted'
-            : 'Dropped'
-          : 'Empty';
-        return item.label + ': ' + formatCompact(item.value) + ' (' + tag + ')';
-      })
-      .join(', ');
+    const c1 = ct.counted[0];
+    const c2 = ct.counted[1];
+    const multLabel = formatCompact(ct.multiplier);
 
     const lines = [
       config.title,
       '--------------------------------',
-      'CT Full Marks: ' + ctFullLabel,
-      'CT Scores: ' + ctLine,
-      'Converted CT: ' + formatScore(summary.ct.converted) + ' / ' + config.ctConvertedMax,
-      'Assignment: ' + formatScore(summary.assignment.value) + ' / ' + config.assignmentMax,
-      'Class Performance: ' + formatScore(summary.performance.value) + ' / ' + config.performanceMax,
-      'Mid Term: ' + formatScore(summary.midTerm.value) + ' / ' + config.midTermMax,
-      '--------------------------------',
-      'Total In-course: ' +
-        formatScore(summary.total) +
-        ' / ' +
-        config.inCourseTotalMax +
-        ' (' +
-        formatScore(summary.percentage) +
-        '%)',
-    ];
+    ]
+      .concat(ctLines)
+      .concat([
+        'Converted CT: ' +
+          formatScore(ct.converted) +
+          ' / ' +
+          config.ctConvertedMax +
+          ' ((' +
+          formatScore(c1.normalized) +
+          ' + ' +
+          formatScore(c2.normalized) +
+          ') x ' +
+          multLabel +
+          ')',
+        'Assignment: ' + formatScore(summary.assignment.value) + ' / ' + config.assignmentMax,
+        'Class Performance: ' + formatScore(summary.performance.value) + ' / ' + config.performanceMax,
+        'Mid Term: ' + formatScore(summary.midTerm.value) + ' / ' + config.midTermMax,
+        '--------------------------------',
+        'Total In-course: ' +
+          formatScore(summary.total) +
+          ' / ' +
+          config.inCourseTotalMax +
+          ' (' +
+          formatScore(summary.percentage) +
+          '%)',
+      ]);
 
     if (estimate && estimate.grade) {
       const g = estimate.grade;

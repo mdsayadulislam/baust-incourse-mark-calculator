@@ -9,12 +9,20 @@
   const CALC = window.BAUST_CALC;
 
   const THEME_STORAGE_KEY = 'baust-incourse-theme';
-  const STATE_STORAGE_KEY = 'baust-incourse-state-v1';
+  const STATE_STORAGE_KEY = 'baust-incourse-state-v2';
+  const LEGACY_STATE_KEY = 'baust-incourse-state-v1';
+
+  function createDefaultCtItem() {
+    return {
+      obtained: '',
+      fullPreset: String(COURSE_CONFIG.defaultCtFullMarks),
+      customFull: '',
+      isAbsent: false,
+    };
+  }
 
   const state = {
-    ctPreset: String(COURSE_CONFIG.defaultCtFullMarks),
-    customCtFullMarks: '',
-    ctScores: ['', '', ''],
+    cts: [createDefaultCtItem(), createDefaultCtItem(), createDefaultCtItem()],
     assignment: '',
     performance: '',
     midTerm: '',
@@ -24,39 +32,65 @@
 
   let statusTimer = null;
   let copyTimer = null;
-  let ctNoticeTimer = null;
-  let otherNoticeTimer = null;
 
   const els = {
     metaThemeColor: document.getElementById('meta-theme-color'),
     themeToggle: document.getElementById('theme-toggle'),
-    ctPresetRadios: Array.from(document.querySelectorAll('input[name="ct-full-preset"]')),
-    customFullWrapper: document.getElementById('custom-full-wrapper'),
-    ctCustomFull: document.getElementById('ct-custom-full'),
-    ctFields: [
-      document.getElementById('ct-field-0'),
-      document.getElementById('ct-field-1'),
-      document.getElementById('ct-field-2'),
+    ctRows: [
+      document.getElementById('ct-row-0'),
+      document.getElementById('ct-row-1'),
+      document.getElementById('ct-row-2'),
     ],
-    ctInputs: [
-      document.getElementById('ct-1'),
-      document.getElementById('ct-2'),
-      document.getElementById('ct-3'),
+    ctNorms: [
+      document.getElementById('ct-norm-0'),
+      document.getElementById('ct-norm-1'),
+      document.getElementById('ct-norm-2'),
+    ],
+    ctAbsentChecks: [
+      document.getElementById('ct-absent-0'),
+      document.getElementById('ct-absent-1'),
+      document.getElementById('ct-absent-2'),
+    ],
+    ctAbsentBadges: [
+      document.getElementById('ct-absent-badge-0'),
+      document.getElementById('ct-absent-badge-1'),
+      document.getElementById('ct-absent-badge-2'),
     ],
     ctBadges: [
       document.getElementById('ct-badge-0'),
       document.getElementById('ct-badge-1'),
       document.getElementById('ct-badge-2'),
     ],
-    ctMaxLabels: [
-      document.getElementById('ct-max-label-0'),
-      document.getElementById('ct-max-label-1'),
-      document.getElementById('ct-max-label-2'),
+    ctInputsWraps: [
+      document.getElementById('ct-inputs-wrap-0'),
+      document.getElementById('ct-inputs-wrap-1'),
+      document.getElementById('ct-inputs-wrap-2'),
+    ],
+    ctInputs: [
+      document.getElementById('ct-1'),
+      document.getElementById('ct-2'),
+      document.getElementById('ct-3'),
+    ],
+    ctFullSelects: [
+      document.getElementById('ct-full-0'),
+      document.getElementById('ct-full-1'),
+      document.getElementById('ct-full-2'),
+    ],
+    ctCustomWraps: [
+      document.getElementById('ct-custom-wrap-0'),
+      document.getElementById('ct-custom-wrap-1'),
+      document.getElementById('ct-custom-wrap-2'),
+    ],
+    ctCustomInputs: [
+      document.getElementById('ct-custom-0'),
+      document.getElementById('ct-custom-1'),
+      document.getElementById('ct-custom-2'),
     ],
     ctNotice: document.getElementById('ct-notice'),
     ctSelectionText: document.getElementById('ct-selection-text'),
     ctFormulaExpr: document.getElementById('ct-formula-expr'),
     ctConvertedScore: document.getElementById('ct-converted-score'),
+    ctConvertedPill: document.getElementById('ct-converted-pill'),
     assignment: document.getElementById('assignment'),
     assignmentMax: document.getElementById('assignment-max'),
     performance: document.getElementById('performance'),
@@ -64,7 +98,6 @@
     midTerm: document.getElementById('mid-term'),
     midTermMax: document.getElementById('mid-term-max'),
     otherNotice: document.getElementById('other-notice'),
-    ctConvertedPill: document.getElementById('ct-converted-pill'),
     heroSummaryCard: document.getElementById('hero-summary-card'),
     totalScore: document.getElementById('total-score'),
     totalMax: document.getElementById('total-max'),
@@ -99,32 +132,23 @@
     scaleTableBody: document.getElementById('scale-table-body'),
   };
 
-  function getActiveCtFullMarksRaw() {
-    if (state.ctPreset === 'custom') {
-      return state.customCtFullMarks;
-    }
-    return state.ctPreset;
+  function getCtFullMarksRaw(ctItem) {
+    return ctItem.fullPreset === 'custom' ? ctItem.customFull : ctItem.fullPreset;
   }
 
-  function showNotice(element, message, timerRefName) {
+  function isAllowedPreset(value) {
+    return value === '10' || value === '15' || value === '20' || value === 'custom';
+  }
+
+  function showNotice(element, message) {
     if (!element) {
       return;
     }
-    if (timerRefName === 'ct' && ctNoticeTimer) {
-      window.clearTimeout(ctNoticeTimer);
-      ctNoticeTimer = null;
-    }
-    if (timerRefName === 'other' && otherNoticeTimer) {
-      window.clearTimeout(otherNoticeTimer);
-      otherNoticeTimer = null;
-    }
-
     if (!message) {
       element.textContent = '';
       element.hidden = true;
       return;
     }
-
     element.textContent = message;
     element.hidden = false;
   }
@@ -158,45 +182,69 @@
 
   function loadSavedState() {
     try {
-      const raw = localStorage.getItem(STATE_STORAGE_KEY);
-      if (!raw) {
-        return;
-      }
-      const saved = JSON.parse(raw);
-      if (!saved || typeof saved !== 'object') {
+      const rawV2 = localStorage.getItem(STATE_STORAGE_KEY);
+      if (rawV2) {
+        const saved = JSON.parse(rawV2);
+        if (saved && typeof saved === 'object') {
+          if (Array.isArray(saved.cts) && saved.cts.length === COURSE_CONFIG.ctCount) {
+            state.cts = saved.cts.map(function (item) {
+              const base = createDefaultCtItem();
+              if (!item || typeof item !== 'object') {
+                return base;
+              }
+              return {
+                obtained: typeof item.obtained === 'string' ? item.obtained : '',
+                fullPreset: isAllowedPreset(item.fullPreset) ? item.fullPreset : base.fullPreset,
+                customFull: typeof item.customFull === 'string' ? item.customFull : '',
+                isAbsent: Boolean(item.isAbsent),
+              };
+            });
+          }
+          if (typeof saved.assignment === 'string') state.assignment = saved.assignment;
+          if (typeof saved.performance === 'string') state.performance = saved.performance;
+          if (typeof saved.midTerm === 'string') state.midTerm = saved.midTerm;
+          if (typeof saved.estimatorOpen === 'boolean') state.estimatorOpen = saved.estimatorOpen;
+          if (
+            typeof saved.selectedGrade === 'string' &&
+            GRADING_SCALE.some(function (entry) {
+              return entry.grade === saved.selectedGrade;
+            })
+          ) {
+            state.selectedGrade = saved.selectedGrade;
+          }
+        }
         return;
       }
 
-      if (saved.ctPreset === '15' || saved.ctPreset === '20' || saved.ctPreset === 'custom') {
-        state.ctPreset = saved.ctPreset;
-      }
-      if (typeof saved.customCtFullMarks === 'string') {
-        state.customCtFullMarks = saved.customCtFullMarks;
-      }
-      if (Array.isArray(saved.ctScores) && saved.ctScores.length === 3) {
-        state.ctScores = saved.ctScores.map(function (val) {
-          return typeof val === 'string' ? val : '';
-        });
-      }
-      if (typeof saved.assignment === 'string') {
-        state.assignment = saved.assignment;
-      }
-      if (typeof saved.performance === 'string') {
-        state.performance = saved.performance;
-      }
-      if (typeof saved.midTerm === 'string') {
-        state.midTerm = saved.midTerm;
-      }
-      if (typeof saved.estimatorOpen === 'boolean') {
-        state.estimatorOpen = saved.estimatorOpen;
-      }
-      if (
-        typeof saved.selectedGrade === 'string' &&
-        GRADING_SCALE.some(function (entry) {
-          return entry.grade === saved.selectedGrade;
-        })
-      ) {
-        state.selectedGrade = saved.selectedGrade;
+      // Graceful migration from v1 global CT state if present.
+      const rawV1 = localStorage.getItem(LEGACY_STATE_KEY);
+      if (rawV1) {
+        const legacy = JSON.parse(rawV1);
+        if (legacy && typeof legacy === 'object') {
+          const preset = isAllowedPreset(legacy.ctPreset) ? legacy.ctPreset : String(COURSE_CONFIG.defaultCtFullMarks);
+          const customFull = typeof legacy.customCtFullMarks === 'string' ? legacy.customCtFullMarks : '';
+          const scores = Array.isArray(legacy.ctScores) ? legacy.ctScores : ['', '', ''];
+          state.cts = [0, 1, 2].map(function (idx) {
+            return {
+              obtained: typeof scores[idx] === 'string' ? scores[idx] : '',
+              fullPreset: preset,
+              customFull: customFull,
+              isAbsent: false,
+            };
+          });
+          if (typeof legacy.assignment === 'string') state.assignment = legacy.assignment;
+          if (typeof legacy.performance === 'string') state.performance = legacy.performance;
+          if (typeof legacy.midTerm === 'string') state.midTerm = legacy.midTerm;
+          if (typeof legacy.estimatorOpen === 'boolean') state.estimatorOpen = legacy.estimatorOpen;
+          if (
+            typeof legacy.selectedGrade === 'string' &&
+            GRADING_SCALE.some(function (entry) {
+              return entry.grade === legacy.selectedGrade;
+            })
+          ) {
+            state.selectedGrade = legacy.selectedGrade;
+          }
+        }
       }
     } catch (e) {
       // Ignore malformed or inaccessible storage.
@@ -220,18 +268,14 @@
     return cleaned.slice(0, firstDot + 1) + cleaned.slice(firstDot + 1).replace(/\./g, '');
   }
 
-  /**
-   * Sanitizes a mark input on every keystroke/paste so negatives and > max values
-   * are prevented without breaking in-progress decimals like "12.".
-   */
-  function handleMarkInput(inputEl, max, label, noticeTarget, timerKey, onValue) {
+  function handleMarkInput(inputEl, max, label, noticeTarget, onValue) {
     const original = inputEl.value;
     let notice = '';
 
     if (original.trim() === '') {
       inputEl.classList.remove('is-invalid');
       onValue('');
-      showNotice(noticeTarget, '', timerKey);
+      showNotice(noticeTarget, '');
       render();
       saveState();
       return;
@@ -249,7 +293,7 @@
         notice = 'Negative values are not allowed for ' + label + '. Set to 0.';
         onValue('0');
       }
-      showNotice(noticeTarget, notice, timerKey);
+      showNotice(noticeTarget, notice);
       render();
       saveState();
       return;
@@ -263,7 +307,7 @@
 
     if (cleaned === '' || cleaned === '.') {
       onValue(cleaned);
-      showNotice(noticeTarget, notice, timerKey);
+      showNotice(noticeTarget, notice);
       render();
       saveState();
       return;
@@ -275,66 +319,54 @@
       inputEl.value = capped;
       onValue(capped);
       notice = 'Maximum for ' + label + ' is ' + capped + '. Capped at ' + capped + '.';
-      showNotice(noticeTarget, notice, timerKey);
+      showNotice(noticeTarget, notice);
       render();
       saveState();
       return;
     }
 
     onValue(cleaned);
-    showNotice(noticeTarget, notice, timerKey);
+    showNotice(noticeTarget, notice);
     render();
     saveState();
   }
 
   function preventInvalidKey(event) {
-    if (
-      event.key === '-' ||
-      event.key === '+' ||
-      event.key === 'e' ||
-      event.key === 'E'
-    ) {
+    if (event.key === '-' || event.key === '+' || event.key === 'e' || event.key === 'E') {
       event.preventDefault();
     }
   }
 
-  function clampCtScoresToFullMarks(fullMarks, showBanner) {
-    const clampedLabels = [];
-    state.ctScores.forEach(function (raw, idx) {
-      const parsed = CALC.parseMark(raw, fullMarks);
-      if (parsed.reason === 'max') {
-        const capped = CALC.formatCompact(fullMarks);
-        state.ctScores[idx] = capped;
-        els.ctInputs[idx].value = capped;
-        clampedLabels.push('CT-' + (idx + 1));
+  function clampSingleCtObtained(idx, fullMarks, announce) {
+    const item = state.cts[idx];
+    if (!item || item.isAbsent) {
+      return;
+    }
+    const parsed = CALC.parseMark(item.obtained, fullMarks);
+    if (parsed.reason === 'max') {
+      const capped = CALC.formatCompact(fullMarks);
+      item.obtained = capped;
+      els.ctInputs[idx].value = capped;
+      if (announce) {
+        showNotice(
+          els.ctNotice,
+          'CT-' + (idx + 1) + ' exceeded its full mark (' + capped + ') and was capped at ' + capped + '.'
+        );
       }
-    });
-
-    if (showBanner && clampedLabels.length > 0) {
-      const formattedMax = CALC.formatCompact(fullMarks);
-      showNotice(
-        els.ctNotice,
-        clampedLabels.join(', ') +
-          ' exceeded the new CT full marks (' +
-          formattedMax +
-          ') and ' +
-          (clampedLabels.length === 1 ? 'was' : 'were') +
-          ' capped at ' +
-          formattedMax +
-          '.',
-        'ct'
-      );
     }
   }
 
   function syncInputsFromState() {
-    els.ctPresetRadios.forEach(function (radio) {
-      radio.checked = radio.value === state.ctPreset;
-    });
-    els.customFullWrapper.hidden = state.ctPreset !== 'custom';
-    els.ctCustomFull.value = state.customCtFullMarks;
-    els.ctInputs.forEach(function (input, idx) {
-      input.value = state.ctScores[idx];
+    state.cts.forEach(function (item, idx) {
+      const isCustom = item.fullPreset === 'custom';
+      els.ctFullSelects[idx].value = item.fullPreset;
+      els.ctCustomWraps[idx].hidden = !isCustom;
+      els.ctInputsWraps[idx].classList.toggle('has-custom', isCustom);
+      els.ctCustomInputs[idx].value = item.customFull;
+      els.ctAbsentChecks[idx].checked = item.isAbsent;
+      els.ctInputs[idx].disabled = item.isAbsent;
+      els.ctInputs[idx].placeholder = item.isAbsent ? 'Absent' : '0';
+      els.ctInputs[idx].value = item.isAbsent ? '' : item.obtained;
     });
     els.assignment.value = state.assignment;
     els.performance.value = state.performance;
@@ -414,10 +446,17 @@
   }
 
   function getCurrentSummary() {
+    const ctItems = state.cts.map(function (item) {
+      return {
+        obtained: item.obtained,
+        fullMarks: getCtFullMarksRaw(item),
+        isAbsent: item.isAbsent,
+      };
+    });
+
     return CALC.computeInCourseSummary(
       {
-        ctFullMarks: getActiveCtFullMarksRaw(),
-        ctScores: state.ctScores,
+        ctItems: ctItems,
         assignment: state.assignment,
         performance: state.performance,
         midTerm: state.midTerm,
@@ -429,74 +468,80 @@
   function render() {
     const summary = getCurrentSummary();
     const ct = summary.ct;
-    const ctMaxLabel = ct.hasValidFullMarks ? '/ ' + CALC.formatCompact(ct.ctFullMarks) : '/ --';
+    const normMax = ct.normalizeTo || COURSE_CONFIG.ctNormalizeTo || 15;
 
-    // Update CT max labels & custom invalid state
-    els.ctMaxLabels.forEach(function (labelEl) {
-      labelEl.textContent = ctMaxLabel;
-    });
-
-    if (state.ctPreset === 'custom') {
-      els.ctCustomFull.classList.toggle('is-invalid', !ct.hasValidFullMarks);
-    } else {
-      els.ctCustomFull.classList.remove('is-invalid');
-    }
-
-    // Update CT field tiles, badges & status colors
     ct.entries.forEach(function (entry, idx) {
-      const field = els.ctFields[idx];
+      const row = els.ctRows[idx];
+      const normEl = els.ctNorms[idx];
+      const absentBadge = els.ctAbsentBadges[idx];
       const badge = els.ctBadges[idx];
       const input = els.ctInputs[idx];
+      const customInput = els.ctCustomInputs[idx];
+      const item = state.cts[idx];
+      const isCustom = item.fullPreset === 'custom';
 
-      field.classList.remove('is-neutral', 'is-counted', 'is-dropped');
+      row.classList.remove('is-neutral', 'is-counted', 'is-dropped', 'is-absent-counted');
       badge.classList.remove('is-neutral', 'is-counted', 'is-dropped');
       input.classList.remove('is-invalid');
+      customInput.classList.toggle('is-invalid', isCustom && !entry.hasValidFullMarks && !entry.isAbsent);
+
+      input.disabled = entry.isAbsent;
+      input.placeholder = entry.isAbsent ? 'Absent' : '0';
 
       if (entry.exceedsMax) {
         input.classList.add('is-invalid');
       }
 
+      // Normalized readout right beside CT-X
+      if (!entry.isAbsent && !entry.hasValidFullMarks) {
+        normEl.textContent = '\u2192 -- / ' + normMax;
+      } else {
+        normEl.textContent = '\u2192 ' + CALC.formatScore(entry.normalized) + ' / ' + normMax;
+      }
+
+      // Absent pill badge
+      absentBadge.hidden = !entry.isAbsent;
+
+      // Counted / Dropped / Pending badge & row tint
       if (!ct.hasAnyEntered) {
-        field.classList.add('is-neutral');
+        row.classList.add('is-neutral');
         badge.classList.add('is-neutral');
         badge.textContent = 'Pending';
       } else if (entry.counted) {
-        field.classList.add('is-counted');
+        row.classList.add(entry.isAbsent ? 'is-absent-counted' : 'is-counted');
         badge.classList.add('is-counted');
         badge.textContent = 'Counted';
       } else {
-        field.classList.add('is-dropped');
+        row.classList.add('is-dropped');
         badge.classList.add('is-dropped');
         badge.textContent = 'Dropped';
       }
     });
 
     // Update CT formula box
-    if (!ct.hasValidFullMarks) {
-      els.ctSelectionText.textContent = 'Enter a positive custom CT full mark to calculate conversion.';
-      els.ctFormulaExpr.textContent = 'Waiting for valid CT full marks';
-      els.ctConvertedScore.textContent = '0.00';
+    const c1 = ct.counted[0];
+    const c2 = ct.counted[1];
+    const d = ct.dropped;
+    const multLabel = CALC.formatCompact(ct.multiplier);
+
+    if (ct.hasAnyEntered) {
+      const c1Label = c1.label + (c1.isAbsent ? ' (Absent)' : '');
+      const c2Label = c2.label + (c2.isAbsent ? ' (Absent)' : '');
+      const dLabel = d.label + (d.isAbsent ? ' (Absent)' : '');
+      els.ctSelectionText.textContent =
+        'Counted: ' + c1Label + ', ' + c2Label + ' \u00b7 Dropped: ' + dLabel;
     } else {
-      const c1 = ct.counted[0];
-      const c2 = ct.counted[1];
-      const d = ct.dropped;
-      if (ct.hasAnyEntered) {
-        els.ctSelectionText.textContent =
-          'Counted: ' + c1.label + ', ' + c2.label + '  ·  Dropped: ' + d.label;
-      } else {
-        els.ctSelectionText.textContent = 'Enter CT marks. Empty fields count as 0.';
-      }
-      els.ctFormulaExpr.textContent =
-        '(' +
-        CALC.formatCompact(c1.value) +
-        ' + ' +
-        CALC.formatCompact(c2.value) +
-        ') / ' +
-        CALC.formatCompact(ct.denominator) +
-        ' \u00d7 ' +
-        COURSE_CONFIG.ctConvertedMax;
-      els.ctConvertedScore.textContent = CALC.formatScore(ct.converted);
+      els.ctSelectionText.textContent = 'Enter CT marks. Empty fields count as 0.';
     }
+
+    els.ctFormulaExpr.textContent =
+      '(' +
+      CALC.formatScore(c1.normalized) +
+      ' + ' +
+      CALC.formatScore(c2.normalized) +
+      ') \u00d7 ' +
+      multLabel;
+    els.ctConvertedScore.textContent = CALC.formatScore(ct.converted);
 
     // Update Hero Live Result Summary
     const scoreTier = CALC.getScoreTier(summary.percentage);
@@ -513,7 +558,7 @@
     els.sumPerformance.textContent = CALC.formatScore(summary.performance.value);
     els.sumMid.textContent = CALC.formatScore(summary.midTerm.value);
 
-    // Update static max labels from config (in case grading-scale.js was edited)
+    // Keep static max labels synced with grading-scale.js
     els.ctConvertedPill.textContent = 'Out of ' + COURSE_CONFIG.ctConvertedMax;
     els.assignmentMax.textContent = '/ ' + COURSE_CONFIG.assignmentMax;
     els.performanceMax.textContent = '/ ' + COURSE_CONFIG.performanceMax;
@@ -569,7 +614,7 @@
       selectedEntry.grade + ' \u00b7 ' + selectedEntry.marksLabel + ' (' + selectedEntry.percentLabel + ')';
     els.estimatorResult.classList.toggle('is-unreachable', estimate.status === 'unreachable');
 
-    // Update visual formula tiles (Grade Range - In-course = Est. Final)
+    // Visual formula tiles (Grade Range - In-course = Est. Final)
     els.estTermGrade.textContent = selectedEntry.marksLabel;
     els.estTermInCourse.textContent = CALC.formatScore(inCourseTotal);
     els.estTermOutputLabel.textContent = 'Est. Final';
@@ -727,17 +772,15 @@
   }
 
   function handleReset() {
-    state.ctPreset = String(COURSE_CONFIG.defaultCtFullMarks);
-    state.customCtFullMarks = '';
-    state.ctScores = ['', '', ''];
+    state.cts = [createDefaultCtItem(), createDefaultCtItem(), createDefaultCtItem()];
     state.assignment = '';
     state.performance = '';
     state.midTerm = '';
     state.selectedGrade = GRADING_SCALE[0] ? GRADING_SCALE[0].grade : 'A+';
 
     syncInputsFromState();
-    showNotice(els.ctNotice, '', 'ct');
-    showNotice(els.otherNotice, '', 'other');
+    showNotice(els.ctNotice, '');
+    showNotice(els.otherNotice, '');
     render();
     saveState();
     flashActionStatus('All marks reset.');
@@ -806,129 +849,162 @@
       applyTheme(current === 'dark' ? 'light' : 'dark');
     });
 
-    els.ctPresetRadios.forEach(function (radio) {
-      radio.addEventListener('change', function () {
-        if (!radio.checked) {
-          return;
-        }
-        state.ctPreset = radio.value;
-        const isCustom = state.ctPreset === 'custom';
-        els.customFullWrapper.hidden = !isCustom;
-        showNotice(els.ctNotice, '', 'ct');
+    // Per-CT bindings: Obtained, Out of, Custom max, Absent
+    for (let idx = 0; idx < COURSE_CONFIG.ctCount; idx += 1) {
+      (function (i) {
+        const inputEl = els.ctInputs[i];
+        const selectEl = els.ctFullSelects[i];
+        const customEl = els.ctCustomInputs[i];
+        const absentEl = els.ctAbsentChecks[i];
+        const label = 'CT-' + (i + 1);
 
-        if (isCustom) {
-          if (state.customCtFullMarks.trim() === '') {
-            els.ctCustomFull.focus();
+        inputEl.addEventListener('keydown', preventInvalidKey);
+        inputEl.addEventListener('input', function () {
+          const item = state.cts[i];
+          if (item.isAbsent) {
+            return;
+          }
+          const full = CALC.parseCtFullMarks(
+            getCtFullMarksRaw(item),
+            COURSE_CONFIG.maxCustomCtFullMarks
+          );
+          handleMarkInput(
+            inputEl,
+            full.valid ? full.value : undefined,
+            label,
+            els.ctNotice,
+            function (val) {
+              item.obtained = val;
+            }
+          );
+        });
+
+        selectEl.addEventListener('change', function () {
+          const item = state.cts[i];
+          item.fullPreset = isAllowedPreset(selectEl.value)
+            ? selectEl.value
+            : String(COURSE_CONFIG.defaultCtFullMarks);
+          const isCustom = item.fullPreset === 'custom';
+          els.ctCustomWraps[i].hidden = !isCustom;
+          els.ctInputsWraps[i].classList.toggle('has-custom', isCustom);
+          showNotice(els.ctNotice, '');
+
+          if (isCustom) {
+            if (item.customFull.trim() === '') {
+              customEl.focus();
+            } else {
+              const parsed = CALC.parseCtFullMarks(
+                item.customFull,
+                COURSE_CONFIG.maxCustomCtFullMarks
+              );
+              if (parsed.valid) {
+                clampSingleCtObtained(i, parsed.value, true);
+              }
+            }
           } else {
-            const parsed = CALC.parseCtFullMarks(
-              state.customCtFullMarks,
-              COURSE_CONFIG.maxCustomCtFullMarks
-            );
-            if (parsed.valid) {
-              clampCtScoresToFullMarks(parsed.value, true);
+            clampSingleCtObtained(i, Number(item.fullPreset), true);
+          }
+
+          render();
+          saveState();
+        });
+
+        customEl.addEventListener('keydown', preventInvalidKey);
+        customEl.addEventListener('input', function () {
+          const item = state.cts[i];
+          const original = customEl.value;
+          if (original.trim() === '') {
+            item.customFull = '';
+            showNotice(els.ctNotice, 'Enter a positive custom full mark for ' + label + ' (greater than 0).');
+            render();
+            saveState();
+            return;
+          }
+
+          if (original.indexOf('-') !== -1) {
+            customEl.value = sanitizeRawNumericText(original);
+            item.customFull = customEl.value;
+            showNotice(els.ctNotice, label + ' full mark must be greater than 0.');
+            render();
+            saveState();
+            return;
+          }
+
+          const cleaned = sanitizeRawNumericText(original);
+          if (cleaned !== original) {
+            customEl.value = cleaned;
+          }
+
+          const parsed = CALC.parseCtFullMarks(cleaned, COURSE_CONFIG.maxCustomCtFullMarks);
+          if (!parsed.valid) {
+            item.customFull = cleaned;
+            showNotice(els.ctNotice, label + ' full mark must be greater than 0.');
+          } else if (parsed.clamped) {
+            const capped = CALC.formatCompact(parsed.value);
+            customEl.value = capped;
+            item.customFull = capped;
+            showNotice(els.ctNotice, 'Maximum custom full mark for ' + label + ' is ' + capped + '.');
+          } else {
+            item.customFull = cleaned;
+            const checkObtained = CALC.parseMark(item.obtained, parsed.value);
+            if (!item.isAbsent && checkObtained.reason === 'max') {
+              showNotice(
+                els.ctNotice,
+                label +
+                  ' exceeds its custom full mark (' +
+                  CALC.formatCompact(parsed.value) +
+                  ') and is capped in calculation until you finish editing.'
+              );
+            } else {
+              showNotice(els.ctNotice, '');
             }
           }
-        } else {
-          clampCtScoresToFullMarks(Number(state.ctPreset), true);
-        }
 
-        render();
-        saveState();
-      });
-    });
+          render();
+          saveState();
+        });
 
-    els.ctCustomFull.addEventListener('keydown', preventInvalidKey);
-    els.ctCustomFull.addEventListener('input', function () {
-      const original = els.ctCustomFull.value;
-      if (original.trim() === '') {
-        state.customCtFullMarks = '';
-        showNotice(els.ctNotice, 'Enter a custom CT full mark greater than 0.', 'ct');
-        render();
-        saveState();
-        return;
-      }
-
-      if (original.indexOf('-') !== -1) {
-        els.ctCustomFull.value = sanitizeRawNumericText(original);
-        state.customCtFullMarks = els.ctCustomFull.value;
-        showNotice(els.ctNotice, 'Custom CT full marks must be greater than 0.', 'ct');
-        render();
-        saveState();
-        return;
-      }
-
-      const cleaned = sanitizeRawNumericText(original);
-      if (cleaned !== original) {
-        els.ctCustomFull.value = cleaned;
-      }
-
-      const parsed = CALC.parseCtFullMarks(cleaned, COURSE_CONFIG.maxCustomCtFullMarks);
-      if (!parsed.valid) {
-        state.customCtFullMarks = cleaned;
-        showNotice(els.ctNotice, 'Custom CT full marks must be greater than 0.', 'ct');
-      } else if (parsed.clamped) {
-        const capped = CALC.formatCompact(parsed.value);
-        els.ctCustomFull.value = capped;
-        state.customCtFullMarks = capped;
-        showNotice(
-          els.ctNotice,
-          'Maximum custom CT full marks is ' + capped + '.',
-          'ct'
-        );
-      } else {
-        state.customCtFullMarks = cleaned;
-        const ctCheck = CALC.computeCtMarks(state.ctScores, parsed.value, COURSE_CONFIG);
-        if (ctCheck.exceedsCount > 0) {
-          showNotice(
-            els.ctNotice,
-            'One or more CT marks exceed ' +
-              CALC.formatCompact(parsed.value) +
-              ' and are capped in calculation until you finish editing.',
-            'ct'
-          );
-        } else {
-          showNotice(els.ctNotice, '', 'ct');
-        }
-      }
-
-      render();
-      saveState();
-    });
-
-    els.ctCustomFull.addEventListener('blur', function () {
-      if (state.ctPreset !== 'custom') {
-        return;
-      }
-      const parsed = CALC.parseCtFullMarks(
-        state.customCtFullMarks,
-        COURSE_CONFIG.maxCustomCtFullMarks
-      );
-      if (parsed.valid) {
-        clampCtScoresToFullMarks(parsed.value, true);
-        render();
-        saveState();
-      }
-    });
-
-    els.ctInputs.forEach(function (inputEl, idx) {
-      inputEl.addEventListener('keydown', preventInvalidKey);
-      inputEl.addEventListener('input', function () {
-        const full = CALC.parseCtFullMarks(
-          getActiveCtFullMarksRaw(),
-          COURSE_CONFIG.maxCustomCtFullMarks
-        );
-        handleMarkInput(
-          inputEl,
-          full.valid ? full.value : undefined,
-          'CT-' + (idx + 1),
-          els.ctNotice,
-          'ct',
-          function (val) {
-            state.ctScores[idx] = val;
+        customEl.addEventListener('blur', function () {
+          const item = state.cts[i];
+          if (item.fullPreset !== 'custom') {
+            return;
           }
-        );
-      });
-    });
+          const parsed = CALC.parseCtFullMarks(
+            item.customFull,
+            COURSE_CONFIG.maxCustomCtFullMarks
+          );
+          if (parsed.valid) {
+            clampSingleCtObtained(i, parsed.value, true);
+            render();
+            saveState();
+          }
+        });
+
+        absentEl.addEventListener('change', function () {
+          const item = state.cts[i];
+          item.isAbsent = absentEl.checked;
+          if (item.isAbsent) {
+            inputEl.disabled = true;
+            inputEl.placeholder = 'Absent';
+            inputEl.value = '';
+            showNotice(els.ctNotice, '');
+          } else {
+            inputEl.disabled = false;
+            inputEl.placeholder = '0';
+            inputEl.value = item.obtained;
+            const full = CALC.parseCtFullMarks(
+              getCtFullMarksRaw(item),
+              COURSE_CONFIG.maxCustomCtFullMarks
+            );
+            if (full.valid) {
+              clampSingleCtObtained(i, full.value, true);
+            }
+          }
+          render();
+          saveState();
+        });
+      })(idx);
+    }
 
     els.assignment.addEventListener('keydown', preventInvalidKey);
     els.assignment.addEventListener('input', function () {
@@ -937,7 +1013,6 @@
         COURSE_CONFIG.assignmentMax,
         'Assignment',
         els.otherNotice,
-        'other',
         function (val) {
           state.assignment = val;
         }
@@ -951,7 +1026,6 @@
         COURSE_CONFIG.performanceMax,
         'Class Performance',
         els.otherNotice,
-        'other',
         function (val) {
           state.performance = val;
         }
@@ -965,7 +1039,6 @@
         COURSE_CONFIG.midTermMax,
         'Mid Term',
         els.otherNotice,
-        'other',
         function (val) {
           state.midTerm = val;
         }

@@ -75,105 +75,180 @@
         <div class="card-header">
           <div>
             <h2 id="ct-section-heading" class="card-title">Class Test (CT) Marks</h2>
-            <p class="card-desc">Best 2 scores are counted; lowest 1 is dropped.</p>
+            <p class="card-desc">Each CT is normalized to 15; best 2 count toward 45.</p>
           </div>
           <span class="meta-pill meta-pill-ct" id="ct-converted-pill">Out of 45</span>
         </div>
 
-        <div class="ct-full-marks-row">
-          <fieldset class="segmented-fieldset">
-            <legend class="field-label">CT Full Marks</legend>
-            <div class="segmented-control" role="radiogroup" aria-label="CT Full Marks">
-              <label class="segment-option">
-                <input type="radio" name="ct-full-preset" value="15" checked>
-                <span>15</span>
-              </label>
-              <label class="segment-option">
-                <input type="radio" name="ct-full-preset" value="20">
-                <span>20</span>
-              </label>
-              <label class="segment-option">
-                <input type="radio" name="ct-full-preset" value="custom">
-                <span>Custom</span>
-              </label>
+        <div class="ct-list">
+          <!-- CT-1 -->
+          <div class="ct-row is-neutral" id="ct-row-0" data-ct-index="0">
+            <div class="ct-row-top">
+              <div class="ct-row-title-group">
+                <label for="ct-1" class="ct-row-title">CT-1</label>
+                <span class="ct-normalized" id="ct-norm-0" aria-live="polite">&rarr; 0.00 / 15</span>
+              </div>
+              <div class="ct-row-controls-top">
+                <label class="absent-toggle" for="ct-absent-0">
+                  <input type="checkbox" id="ct-absent-0" class="absent-checkbox" data-ct-index="0">
+                  <span>Absent</span>
+                </label>
+                <div class="ct-badges-group">
+                  <span class="ct-badge is-absent" id="ct-absent-badge-0" hidden>Absent</span>
+                  <span class="ct-badge is-neutral" id="ct-badge-0" aria-live="polite">Pending</span>
+                </div>
+              </div>
             </div>
-          </fieldset>
-
-          <div class="custom-full-wrapper" id="custom-full-wrapper" hidden>
-            <label for="ct-custom-full" class="field-label">Custom max</label>
-            <div class="input-unit-wrap compact">
-              <input
-                type="text"
-                id="ct-custom-full"
-                class="num-input"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder="e.g. 25"
-                aria-describedby="ct-notice"
-              >
-              <span class="input-unit">pts</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="ct-grid">
-          <div class="ct-field is-neutral" id="ct-field-0" data-ct-index="0">
-            <div class="field-label-row">
-              <label for="ct-1" class="field-label">CT-1</label>
-              <span class="ct-badge is-neutral" id="ct-badge-0" aria-live="polite">Pending</span>
-            </div>
-            <div class="input-unit-wrap">
-              <input
-                type="text"
-                id="ct-1"
-                class="num-input ct-input"
-                data-ct-index="0"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder="0"
-                aria-describedby="ct-max-label-0 ct-notice"
-              >
-              <span class="input-unit" id="ct-max-label-0">/ 15</span>
-            </div>
-          </div>
-
-          <div class="ct-field is-neutral" id="ct-field-1" data-ct-index="1">
-            <div class="field-label-row">
-              <label for="ct-2" class="field-label">CT-2</label>
-              <span class="ct-badge is-neutral" id="ct-badge-1" aria-live="polite">Pending</span>
-            </div>
-            <div class="input-unit-wrap">
-              <input
-                type="text"
-                id="ct-2"
-                class="num-input ct-input"
-                data-ct-index="1"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder="0"
-                aria-describedby="ct-max-label-1 ct-notice"
-              >
-              <span class="input-unit" id="ct-max-label-1">/ 15</span>
+            <div class="ct-row-inputs" id="ct-inputs-wrap-0">
+              <div class="ct-sub-field">
+                <label for="ct-1" class="sub-field-label">Obtained</label>
+                <input
+                  type="text"
+                  id="ct-1"
+                  class="num-input num-input-no-unit ct-input"
+                  data-ct-index="0"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="0"
+                  aria-describedby="ct-full-0 ct-notice"
+                >
+              </div>
+              <div class="ct-sub-field">
+                <label for="ct-full-0" class="sub-field-label">Out of</label>
+                <select id="ct-full-0" class="select-input ct-full-select" data-ct-index="0" aria-label="CT-1 full marks">
+                  <option value="10">10</option>
+                  <option value="15" selected>15</option>
+                  <option value="20">20</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <div class="ct-sub-field ct-custom-field" id="ct-custom-wrap-0" hidden>
+                <label for="ct-custom-0" class="sub-field-label">Custom max</label>
+                <input
+                  type="text"
+                  id="ct-custom-0"
+                  class="num-input num-input-no-unit ct-custom-input"
+                  data-ct-index="0"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="e.g. 25"
+                  aria-describedby="ct-notice"
+                >
+              </div>
             </div>
           </div>
 
-          <div class="ct-field is-neutral" id="ct-field-2" data-ct-index="2">
-            <div class="field-label-row">
-              <label for="ct-3" class="field-label">CT-3</label>
-              <span class="ct-badge is-neutral" id="ct-badge-2" aria-live="polite">Pending</span>
+          <!-- CT-2 -->
+          <div class="ct-row is-neutral" id="ct-row-1" data-ct-index="1">
+            <div class="ct-row-top">
+              <div class="ct-row-title-group">
+                <label for="ct-2" class="ct-row-title">CT-2</label>
+                <span class="ct-normalized" id="ct-norm-1" aria-live="polite">&rarr; 0.00 / 15</span>
+              </div>
+              <div class="ct-row-controls-top">
+                <label class="absent-toggle" for="ct-absent-1">
+                  <input type="checkbox" id="ct-absent-1" class="absent-checkbox" data-ct-index="1">
+                  <span>Absent</span>
+                </label>
+                <div class="ct-badges-group">
+                  <span class="ct-badge is-absent" id="ct-absent-badge-1" hidden>Absent</span>
+                  <span class="ct-badge is-neutral" id="ct-badge-1" aria-live="polite">Pending</span>
+                </div>
+              </div>
             </div>
-            <div class="input-unit-wrap">
-              <input
-                type="text"
-                id="ct-3"
-                class="num-input ct-input"
-                data-ct-index="2"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder="0"
-                aria-describedby="ct-max-label-2 ct-notice"
-              >
-              <span class="input-unit" id="ct-max-label-2">/ 15</span>
+            <div class="ct-row-inputs" id="ct-inputs-wrap-1">
+              <div class="ct-sub-field">
+                <label for="ct-2" class="sub-field-label">Obtained</label>
+                <input
+                  type="text"
+                  id="ct-2"
+                  class="num-input num-input-no-unit ct-input"
+                  data-ct-index="1"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="0"
+                  aria-describedby="ct-full-1 ct-notice"
+                >
+              </div>
+              <div class="ct-sub-field">
+                <label for="ct-full-1" class="sub-field-label">Out of</label>
+                <select id="ct-full-1" class="select-input ct-full-select" data-ct-index="1" aria-label="CT-2 full marks">
+                  <option value="10">10</option>
+                  <option value="15" selected>15</option>
+                  <option value="20">20</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <div class="ct-sub-field ct-custom-field" id="ct-custom-wrap-1" hidden>
+                <label for="ct-custom-1" class="sub-field-label">Custom max</label>
+                <input
+                  type="text"
+                  id="ct-custom-1"
+                  class="num-input num-input-no-unit ct-custom-input"
+                  data-ct-index="1"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="e.g. 25"
+                  aria-describedby="ct-notice"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- CT-3 -->
+          <div class="ct-row is-neutral" id="ct-row-2" data-ct-index="2">
+            <div class="ct-row-top">
+              <div class="ct-row-title-group">
+                <label for="ct-3" class="ct-row-title">CT-3</label>
+                <span class="ct-normalized" id="ct-norm-2" aria-live="polite">&rarr; 0.00 / 15</span>
+              </div>
+              <div class="ct-row-controls-top">
+                <label class="absent-toggle" for="ct-absent-2">
+                  <input type="checkbox" id="ct-absent-2" class="absent-checkbox" data-ct-index="2">
+                  <span>Absent</span>
+                </label>
+                <div class="ct-badges-group">
+                  <span class="ct-badge is-absent" id="ct-absent-badge-2" hidden>Absent</span>
+                  <span class="ct-badge is-neutral" id="ct-badge-2" aria-live="polite">Pending</span>
+                </div>
+              </div>
+            </div>
+            <div class="ct-row-inputs" id="ct-inputs-wrap-2">
+              <div class="ct-sub-field">
+                <label for="ct-3" class="sub-field-label">Obtained</label>
+                <input
+                  type="text"
+                  id="ct-3"
+                  class="num-input num-input-no-unit ct-input"
+                  data-ct-index="2"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="0"
+                  aria-describedby="ct-full-2 ct-notice"
+                >
+              </div>
+              <div class="ct-sub-field">
+                <label for="ct-full-2" class="sub-field-label">Out of</label>
+                <select id="ct-full-2" class="select-input ct-full-select" data-ct-index="2" aria-label="CT-3 full marks">
+                  <option value="10">10</option>
+                  <option value="15" selected>15</option>
+                  <option value="20">20</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <div class="ct-sub-field ct-custom-field" id="ct-custom-wrap-2" hidden>
+                <label for="ct-custom-2" class="sub-field-label">Custom max</label>
+                <input
+                  type="text"
+                  id="ct-custom-2"
+                  class="num-input num-input-no-unit ct-custom-input"
+                  data-ct-index="2"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="e.g. 25"
+                  aria-describedby="ct-notice"
+                >
+              </div>
             </div>
           </div>
         </div>
@@ -183,7 +258,7 @@
         <div class="ct-formula-box" id="ct-formula-box">
           <div class="formula-left">
             <span class="formula-caption" id="ct-selection-text">Enter CT marks. Empty fields count as 0.</span>
-            <span class="formula-expr" id="ct-formula-expr">(0 + 0) / 30 &times; 45</span>
+            <span class="formula-expr" id="ct-formula-expr">(0.00 + 0.00) &times; 1.5</span>
           </div>
           <div class="formula-result">
             <strong id="ct-converted-score">0.00</strong>

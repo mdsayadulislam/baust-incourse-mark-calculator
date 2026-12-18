@@ -47,6 +47,13 @@
   --counted-badge-bg: #047857;
   --counted-badge-text: #ffffff;
 
+  /* CT Absent (Light) */
+  --absent-bg: #fffbeb;
+  --absent-border: #d97706;
+  --absent-badge-bg: #fef3c7;
+  --absent-badge-border: #f59e0b;
+  --absent-badge-text: #92400e;
+
   /* Grade Tier Tokens (Light) */
   --tier-emerald: #059669;
   --tier-emerald-text: #047857;
@@ -128,6 +135,13 @@
   --counted-badge-bg: #059669;
   --counted-badge-text: #ecfdf5;
 
+  /* CT Absent (Dark) */
+  --absent-bg: rgba(245, 158, 11, 0.11);
+  --absent-border: #d97706;
+  --absent-badge-bg: rgba(245, 158, 11, 0.2);
+  --absent-badge-border: rgba(251, 191, 36, 0.45);
+  --absent-badge-text: #fcd34d;
+
   /* Grade Tier Tokens (Dark) */
   --tier-emerald: #10b981;
   --tier-emerald-text: #6ee7b7;
@@ -174,7 +188,6 @@ body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 15px;
   line-height: 1.5;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 button,
@@ -323,7 +336,6 @@ code {
   border-radius: var(--radius-card);
   padding: 22px;
   box-shadow: var(--shadow-card);
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card-accent {
@@ -476,87 +488,6 @@ code {
   margin-bottom: 8px;
 }
 
-.ct-full-marks-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 14px;
-  margin-bottom: 18px;
-}
-
-.segmented-fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.segmented-fieldset legend {
-  margin-bottom: 6px;
-  padding: 0;
-}
-
-.segmented-control {
-  display: inline-grid;
-  grid-template-columns: repeat(3, minmax(66px, auto));
-  padding: 3px;
-  border-radius: var(--radius-control);
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-}
-
-.segment-option {
-  position: relative;
-  cursor: pointer;
-}
-
-.segment-option input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  margin: 0;
-  cursor: pointer;
-}
-
-.segment-option span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  padding: 0 15px;
-  border-radius: 7px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-  font-variant-numeric: tabular-nums;
-}
-
-.segment-option input:checked + span {
-  background: var(--surface);
-  color: var(--accent-ct-text);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
-}
-
-[data-theme="dark"] .segment-option input:checked + span {
-  background: var(--surface-hover);
-  color: var(--accent-ct-text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-}
-
-.segment-option input:focus-visible + span {
-  box-shadow: 0 0 0 3px var(--accent-ct-ring);
-}
-
-.custom-full-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 136px;
-}
-
 .input-unit-wrap {
   position: relative;
   display: flex;
@@ -633,41 +564,137 @@ code {
   font-variant-numeric: tabular-nums;
 }
 
-/* CT Status Tiles */
-.ct-grid {
-  display: grid;
-  grid-template-columns: 1fr;
+/* CT Rows with Individual Full Marks & Absent Toggle */
+.ct-list {
+  display: flex;
+  flex-direction: column;
   gap: 12px;
 }
 
-.ct-field {
-  padding: 12px;
+.ct-row {
+  padding: 13px 14px;
   border-radius: 12px;
   border: 1.5px solid var(--border);
   background: var(--surface-subtle);
-  transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
-.ct-field.is-counted {
+.ct-row.is-counted {
   background: var(--counted-bg);
   border-color: var(--counted-border);
 }
 
-.ct-field.is-dropped {
+.ct-row.is-dropped {
   background: var(--dropped-bg);
   border-color: var(--dropped-border);
 }
 
-.ct-field.is-counted .field-label {
+.ct-row.is-absent-counted {
+  background: var(--absent-bg);
+  border-color: var(--absent-border);
+}
+
+.ct-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.ct-row-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ct-row-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.ct-row.is-counted .ct-row-title {
   color: var(--accent-ct-text);
 }
 
-.ct-field.is-dropped .field-label {
+.ct-row.is-dropped .ct-row-title {
   color: var(--dropped-text);
 }
 
-.ct-field.is-dropped .num-input {
+.ct-row.is-absent-counted .ct-row-title {
+  color: var(--absent-badge-text);
+}
+
+.ct-normalized {
+  font-size: 0.82rem;
+  font-weight: 650;
   color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ct-row.is-counted .ct-normalized {
+  color: var(--accent-ct-text);
+}
+
+.ct-row.is-dropped .ct-normalized {
+  color: var(--dropped-text);
+}
+
+.ct-row-controls-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.absent-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.absent-toggle:hover {
+  border-color: var(--absent-border);
+  color: var(--text);
+}
+
+.absent-toggle:has(.absent-checkbox:checked) {
+  background: var(--absent-badge-bg);
+  border-color: var(--absent-badge-border);
+  color: var(--absent-badge-text);
+}
+
+.absent-checkbox {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #d97706;
+  cursor: pointer;
+}
+
+.absent-checkbox:focus-visible {
+  outline: 2px solid var(--accent-performance);
+  outline-offset: 2px;
+}
+
+.ct-badges-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .ct-badge {
@@ -679,6 +706,7 @@ code {
   font-weight: 700;
   letter-spacing: 0.015em;
   line-height: 1.45;
+  white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -696,6 +724,78 @@ code {
 .ct-badge.is-dropped {
   background: var(--dropped-badge-bg);
   color: var(--dropped-badge-text);
+}
+
+.ct-badge.is-absent {
+  background: var(--absent-badge-bg);
+  color: var(--absent-badge-text);
+  border: 1px solid var(--absent-badge-border);
+}
+
+.ct-row-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ct-row-inputs.has-custom .ct-custom-field {
+  grid-column: 1 / -1;
+}
+
+.ct-sub-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sub-field-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.select-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: normal;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.select-input:hover {
+  border-color: var(--text-muted);
+}
+
+.select-input:focus {
+  outline: none;
+  border-color: var(--accent-ct);
+  box-shadow: 0 0 0 3px var(--accent-ct-ring);
+}
+
+.ct-row .num-input {
+  height: 42px;
+  font-size: 0.95rem;
+}
+
+.num-input:disabled {
+  background: var(--surface-subtle);
+  border-color: var(--border);
+  color: var(--text-muted);
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.ct-row.is-dropped .num-input {
+  color: var(--text-secondary);
 }
 
 .field-notice {
@@ -1528,8 +1628,12 @@ code {
     font-size: 1.42rem;
   }
 
-  .ct-grid {
+  .ct-row-inputs.has-custom {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ct-row-inputs.has-custom .ct-custom-field {
+    grid-column: auto;
   }
 
   .grade-grid {
@@ -1596,14 +1700,8 @@ code {
     padding: 14px 16px;
   }
 
-  .segmented-fieldset,
-  .segmented-control,
-  .custom-full-wrapper {
-    width: 100%;
-  }
-
-  .segmented-control {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .ct-row {
+    padding: 12px;
   }
 
   .estimator-toggle {

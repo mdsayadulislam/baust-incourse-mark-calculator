@@ -11,6 +11,7 @@ desktop.ini
 
 # Node / local tooling (if added later)
 node_modules/
+dist/
 npm-debug.log*
 .env
 .env.*
