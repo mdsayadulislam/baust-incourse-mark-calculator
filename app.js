@@ -51,7 +51,6 @@
       estimatorDesc: 'Find the approximate final exam range out of 180 for a target grade.',
       modeTarget: 'Target Grade',
       modeRange: 'Grade Range',
-      minToPass: 'Min to Pass (D = 120/300):',
       securedShort: 'Secured!',
       viewScale: 'View grading scale (BAUST / UGC)',
       coursesTitle: 'Saved Courses & Semester',
@@ -109,7 +108,6 @@
       estimatorDesc: 'কাঙ্ক্ষিত গ্রেডের জন্য ১৮০-এর মধ্যে প্রয়োজনীয় ফাইনাল নম্বর দেখুন।',
       modeTarget: 'টার্গেট গ্রেড',
       modeRange: 'গ্রেড রেঞ্জ',
-      minToPass: 'পাস করতে ন্যূনতম (D = ১২০/৩০০):',
       securedShort: 'নিশ্চিত!',
       viewScale: 'গ্রেডিং স্কেল দেখুন (BAUST / UGC)',
       coursesTitle: 'সংরক্ষিত কোর্স ও সেমিস্টার',
@@ -252,8 +250,6 @@
     estimatorPanel: document.getElementById('estimator-panel'),
     modeTargetBtn: document.getElementById('mode-target-btn'),
     modeRangeBtn: document.getElementById('mode-range-btn'),
-    passStatPill: document.getElementById('pass-stat-pill'),
-    passStatValue: document.getElementById('pass-stat-value'),
     estimatorHint: document.getElementById('estimator-hint'),
     maxPossibleGrade: document.getElementById('max-possible-grade'),
     gradeGrid: document.getElementById('grade-grid'),
@@ -411,7 +407,6 @@
     if (estDesc) estDesc.textContent = t('estimatorDesc');
     setTextById('mode-target-btn', t('modeTarget'));
     setTextById('mode-range-btn', t('modeRange'));
-    setTextBySelector('.pass-pill-label', t('minToPass'));
     setTextBySelector('.scale-summary', t('viewScale'));
 
     setTextById('courses-section-heading', t('coursesTitle'));
@@ -867,7 +862,6 @@
     const grandMax = COURSE_CONFIG.grandTotalMax;
     const isTargetMode = state.estimatorMode === 'target';
     const maxAchievable = CALC.findMaxAchievableGrade(inCourseTotal, GRADING_SCALE, finalMax);
-    const passReq = CALC.computePassRequirement(inCourseTotal, GRADING_SCALE, finalMax);
 
     // Sync mode switch & hint
     if (els.modeTargetBtn && els.modeRangeBtn) {
@@ -880,14 +874,6 @@
       els.estimatorHint.textContent = isTargetMode
         ? 'Target Letter Grade (minimum mark out of ' + finalMax + ')'
         : 'Target Final Letter Grade (out of ' + grandMax + ' total)';
-    }
-
-    // Update Minimum to Pass (D = 120/300) quick stat pill
-    if (els.passStatPill && els.passStatValue) {
-      els.passStatPill.classList.toggle('is-secured', passReq.secured);
-      els.passStatValue.textContent = passReq.secured
-        ? '0.00 / ' + finalMax + ' (' + t('securedShort') + ')'
-        : CALC.formatScore(passReq.requiredMark) + ' / ' + finalMax;
     }
 
     if (maxAchievable.entry) {
@@ -1771,14 +1757,6 @@
           render();
           saveState();
         }
-      });
-    }
-
-    if (els.passStatPill) {
-      els.passStatPill.addEventListener('click', function () {
-        state.selectedGrade = 'D';
-        render();
-        saveState();
       });
     }
 

@@ -1900,41 +1900,6 @@ code {
   box-shadow: 0 0 0 2px var(--accent-ct-ring);
 }
 
-.pass-stat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--tier-rose-border);
-  background: var(--tier-rose-soft);
-  color: var(--tier-rose-text);
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-  font-variant-numeric: tabular-nums;
-  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.pass-stat-pill.is-secured {
-  border-color: var(--tier-emerald-border);
-  background: var(--tier-emerald-soft);
-  color: var(--tier-emerald-text);
-}
-
-.pass-stat-pill:hover {
-  transform: translateY(-1px);
-}
-
-.pass-stat-pill:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accent-ct-ring);
-}
-
-.pass-pill-value {
-  font-weight: 750;
-}
-
 /* Multi-Course Saver & Semester Dashboard */
 .card-courses {
   grid-area: courses;
