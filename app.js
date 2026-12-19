@@ -71,6 +71,13 @@
       cardDownloaded: 'Result card PNG downloaded.',
       loadedShared: 'Loaded shared calculation from link.',
       marksReset: 'All marks reset.',
+      cardTableTitle: 'FINAL EXAM TARGETS BY GRADE (OUT OF 180)',
+      cardColGrade: 'Grade',
+      cardColGp: 'GP',
+      cardColTotal: 'Total (300)',
+      cardColNeed: 'Need in Final (180)',
+      cardSecured: 'Secured',
+      cardNotAchievable: 'Not achievable',
     },
     bn: {
       appTitle: 'BAUST ইন-কোর্স নম্বর হিসাব',
@@ -128,6 +135,13 @@
       cardDownloaded: 'রেজাল্ট কার্ড PNG ডাউনলোড হয়েছে।',
       loadedShared: 'শেয়ার করা লিংক থেকে নম্বর লোড হয়েছে।',
       marksReset: 'সব নম্বর রিসেট করা হয়েছে।',
+      cardTableTitle: 'সকল গ্রেডের জন্য প্রয়োজনীয় ফাইনাল নম্বর (১৮০-এর মধ্যে)',
+      cardColGrade: 'গ্রেড',
+      cardColGp: 'জিপি',
+      cardColTotal: 'মোট (৩০০)',
+      cardColNeed: 'ফাইনালে প্রয়োজন (১৮০)',
+      cardSecured: 'নিশ্চিত',
+      cardNotAchievable: 'অর্জনযোগ্য নয়',
     },
   };
 
@@ -1302,13 +1316,26 @@
     const summary = getCurrentSummary();
     const ct = summary.ct;
     const selectedEntry = getSelectedGradeEntry();
-    const plan = CALC.planTargetGrade(summary.total, selectedEntry, COURSE_CONFIG.finalExamMax);
-    const passReq = CALC.computePassRequirement(summary.total, GRADING_SCALE, COURSE_CONFIG.finalExamMax);
+    const passingGrades = GRADING_SCALE.filter(function (entry) {
+      return entry.grade !== 'F' && !entry.exclusiveMax;
+    });
     const courseName = els.courseNameInput ? els.courseNameInput.value.trim() : '';
 
+    // Pre-calculate vertical layout so the canvas height fits all grade rows cleanly.
     const scale = 2;
     const width = 900;
-    const height = 1040;
+    const ctStartY = 412;
+    const ctRowStep = 74;
+    const ctEndY = ctStartY + ct.entries.length * ctRowStep;
+    const boxY = ctEndY + 46;
+    const tableBoxY = boxY + 132;
+    const tableHeaderY = tableBoxY + 46;
+    const tableHeaderH = 34;
+    const tableRowsStartY = tableHeaderY + tableHeaderH + 6;
+    const tableRowH = 36;
+    const tableBoxHeight = (tableRowsStartY + passingGrades.length * tableRowH + 14) - tableBoxY;
+    const height = tableBoxY + tableBoxHeight + 76;
+
     const canvas = document.createElement('canvas');
     canvas.width = width * scale;
     canvas.height = height * scale;
@@ -1452,7 +1479,6 @@
     );
 
     // Other Marks 3-column grid
-    const boxY = y + 46;
     const boxW = (width - 128 - 28) / 3;
     const otherCards = [
       { label: 'Assignment', val: CALC.formatScore(summary.assignment.value), max: COURSE_CONFIG.assignmentMax, bg: '#f0f9ff', border: '#7dd3fc', text: '#0369a1' },
@@ -1482,9 +1508,8 @@
       ctx.fillText('/ ' + card.max, bx + 118, boxY + 80);
     });
 
-    // Final Exam Target & Pass Box
-    const estY = boxY + 132;
-    drawRoundedRect(ctx, 64, estY, width - 128, 104, 14);
+    // All-Grade Final Exam Target Table
+    drawRoundedRect(ctx, 64, tableBoxY, width - 128, tableBoxHeight, 14);
     ctx.fillStyle = '#f8fafc';
     ctx.fill();
     ctx.lineWidth = 1.5;
@@ -1492,34 +1517,88 @@
     ctx.stroke();
 
     ctx.fillStyle = '#334155';
-    ctx.font = '700 16px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('FINAL EXAM PLANNER (OUT OF 180)', 86, estY + 32);
+    ctx.font = '700 15px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(t('cardTableTitle'), 86, tableBoxY + 30);
 
-    let targetLine = '';
-    if (plan) {
-      if (plan.status === 'secured') {
-        targetLine = 'Target ' + selectedEntry.grade + ': Already secured (0.00 / 180)';
-      } else if (plan.status === 'unreachable') {
-        targetLine = 'Target ' + selectedEntry.grade + ': Not achievable (needs ' + CALC.formatScore(plan.requiredMark) + ' / 180)';
-      } else {
-        targetLine = 'Target ' + selectedEntry.grade + ': Need ' + CALC.formatScore(plan.requiredMark) + ' / 180 (' + CALC.formatScore(plan.percentOfFinal) + '%)';
+    // Table header bar
+    const tableLeft = 80;
+    const tableWidth = width - 160;
+    drawRoundedRect(ctx, tableLeft, tableHeaderY, tableWidth, tableHeaderH, 8);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fill();
+
+    const colGradeX = tableLeft + 18;
+    const colGpX = tableLeft + 140;
+    const colTotalX = tableLeft + 265;
+    const colNeedRightX = tableLeft + tableWidth - 18;
+
+    ctx.fillStyle = '#334155';
+    ctx.font = '700 14px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(t('cardColGrade'), colGradeX, tableHeaderY + 22);
+    ctx.fillText(t('cardColGp'), colGpX, tableHeaderY + 22);
+    ctx.fillText(t('cardColTotal'), colTotalX, tableHeaderY + 22);
+    ctx.textAlign = 'right';
+    ctx.fillText(t('cardColNeed'), colNeedRightX, tableHeaderY + 22);
+    ctx.textAlign = 'left';
+
+    passingGrades.forEach(function (entry, idx) {
+      const rowY = tableRowsStartY + idx * tableRowH;
+      const gradePlan = CALC.planTargetGrade(summary.total, entry, COURSE_CONFIG.finalExamMax);
+      const isSelected = Boolean(selectedEntry && selectedEntry.grade === entry.grade);
+      const isSecured = gradePlan && gradePlan.status === 'secured';
+      const isUnreachable = gradePlan && gradePlan.status === 'unreachable';
+
+      if (isSelected) {
+        drawRoundedRect(ctx, tableLeft, rowY, tableWidth, tableRowH - 2, 8);
+        ctx.fillStyle = '#d1fae5';
+        ctx.fill();
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = '#10b981';
+        ctx.stroke();
+      } else if (idx % 2 === 1) {
+        drawRoundedRect(ctx, tableLeft, rowY, tableWidth, tableRowH - 2, 6);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fill();
       }
-    }
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '700 19px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText(targetLine, 86, estY + 62);
 
-    const passLine = passReq.secured
-      ? 'Min to Pass (D = 120/300): Already secured!'
-      : 'Min to Pass (D = 120/300): ' + CALC.formatScore(passReq.requiredMark) + ' / 180';
-    ctx.fillStyle = '#475569';
-    ctx.font = '600 16px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText(passLine, 86, estY + 88);
+      const textY = rowY + 23;
+      ctx.fillStyle = isSelected ? '#065f46' : isUnreachable ? '#94a3b8' : '#0f172a';
+      ctx.font = '700 15px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(entry.grade, colGradeX, textY);
+
+      ctx.fillStyle = isSelected ? '#065f46' : isUnreachable ? '#94a3b8' : '#334155';
+      ctx.font = '600 15px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(entry.gpa.toFixed(2), colGpX, textY);
+
+      ctx.fillStyle = isSelected ? '#065f46' : isUnreachable ? '#94a3b8' : '#475569';
+      ctx.font = '500 15px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(entry.marksLabel.replace('-', '\u2013'), colTotalX, textY);
+
+      ctx.textAlign = 'right';
+      if (isSecured) {
+        ctx.fillStyle = '#047857';
+        ctx.font = '700 15px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(t('cardSecured'), colNeedRightX, textY);
+      } else if (isUnreachable) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 14px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(t('cardNotAchievable'), colNeedRightX, textY);
+      } else {
+        ctx.fillStyle = isSelected ? '#065f46' : '#0f172a';
+        ctx.font = '700 15px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(
+          CALC.formatScore(gradePlan.requiredMark) + ' / ' + COURSE_CONFIG.finalExamMax,
+          colNeedRightX,
+          textY
+        );
+      }
+      ctx.textAlign = 'left';
+    });
 
     // Footer
     ctx.fillStyle = '#64748b';
     ctx.font = '500 15px system-ui, -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('Generated by BAUST In-course Mark Calculation  ·  120 In-course + 180 Final = 300', 64, height - 56);
+    ctx.fillText('Generated by BAUST In-course Mark Calculation  ·  120 In-course + 180 Final = 300', 64, height - 54);
 
     const slug = courseName
       ? courseName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
